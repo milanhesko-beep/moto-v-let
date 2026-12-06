@@ -3866,6 +3866,9 @@ label.chk{display:flex;gap:8px;align-items:center;margin:8px 0;color:var(--text)
 #xReplay{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);z-index:2900;background:var(--panel);border:2px solid var(--acc);border-radius:14px;padding:8px 12px;display:flex;gap:8px;align-items:center;max-width:96vw;flex-wrap:wrap;box-shadow:0 6px 24px rgba(0,0,0,.5)}
 .navbar{display:flex;gap:6px;margin-bottom:6px}.navbar input{flex:1;font-size:16px}.navres{max-height:40vh;overflow:auto;margin-bottom:6px}
 .navman{display:flex;align-items:center;gap:14px;background:#0f5132;border:2px solid #22c55e;border-radius:16px;padding:10px 16px;margin-bottom:8px;color:#fff}
+.navman.soon{background:#7c2d12;border-color:#ffd166;animation:tpulse 1s infinite}.navman.soon .ar{font-size:76px;width:84px}.navman.soon .nd{font-size:46px;color:#ffd166}.navman.soon .nt{font-size:20px}
+@keyframes tpulse{0%,100%{box-shadow:0 0 0 0 rgba(255,209,102,.8)}50%{box-shadow:0 0 0 14px rgba(255,209,102,0)}}
+.turnic{width:40px;height:40px;border-radius:50%;background:#16a34a;border:3px solid #fff;color:#fff;font:800 22px/34px system-ui;text-align:center;box-sizing:border-box;box-shadow:0 2px 8px rgba(0,0,0,.6)}.turnic.soon{background:#ea580c;animation:tpulse 1s infinite}
 .navman .ar{font-size:54px;line-height:1;flex:none;width:64px;text-align:center}.navman .nd{font:800 34px system-ui,sans-serif}.navman .nt{font-size:17px;font-weight:600;line-height:1.25}
 body.rfull header,body.rfull aside,body.rfull #viewHead,body.rfull #content,body.rfull #toolbar,body.rfull #modeHint{display:none!important}
 body.rfull .layout{display:block}body.rfull main{padding:0}
@@ -5375,7 +5378,7 @@ function extRideStart(d){motionStart();XR.prev=null;XR.prevH=null;XR.lastIdx=nul
  if(d.route&&routeCoords(d).length>1&&!roadOk(d)&&(XS.radar||XS.limits))loadRoadData(d,true).then(()=>{if(!(d.ccs&&d.ccs.sig===routeSig(d)))loadCountries(d,true)});
  else if(d.route&&!(d.ccs&&d.ccs.sig===routeSig(d)))loadCountries(d,true);
  if(XS.haz)hazLoad();if(G.code)grpListen();if(XS.rFull)rideFull(true)}
-function extRideEnd(){if(document.body.classList.contains('rfull'))rideFull(false);motionStop();showXA('','');document.body.classList.remove('overspd');grpUnlisten()}
+function extRideEnd(){navTurnMark();if(document.body.classList.contains('rfull'))rideFull(false);motionStop();showXA('','');document.body.classList.remove('overspd');grpUnlisten()}
 function garFlush(){if(XR.km>0.05){const b=garBike();if(b){b.odo=Math.round((b.odo+XR.km)*10)/10;garSave();toast(`🔧 ${b.name}: +${XR.km.toFixed(1).replace('.',',')} km na tachometri (${Math.round(b.odo).toLocaleString('sk-SK')} km)`,4500)}}XR.km=0}
 
 /* ---------- nastavenia ---------- */
@@ -5386,6 +5389,7 @@ function xSettings(){xModal(`<h4>⚙️ Upozornenia počas jazdy</h4>
  <label class="chk"><input type="checkbox" ${XS.haz?'checked':''} onchange="xsSet('haz',this.checked)"> ⚠️ Hlásenia motorkárov (olej, štrk, polícia…)</label>
  <label class="chk"><input type="checkbox" ${XS.vib?'checked':''} onchange="xsSet('vib',this.checked)"> 📳 Vibrovať pri výstrahe (Android)</label>
  <label>👥 Výstraha pri zaostaní člena skupiny o viac ako</label><select onchange="xsSet('lagKm',+this.value)">${[3,5,8,10,15,20,30].map(v=>`<option value="${v}" ${XS.lagKm==v?'selected':''}>${v} km</option>`).join('')}</select>
+ <label>🧭 Výrazne upozorniť na odbočenie (blikajúci panel + vibrácia)</label><select onchange="xsSet('turnDist',+this.value)">${[200,300,500,800].map(v=>`<option value="${v}" ${(XS.turnDist||300)==v?'selected':''}>${v} m pred odbočením</option>`).join('')}</select>
  <label class="chk"><input type="checkbox" ${XS.rFull?'checked':''} onchange="xsSet('rFull',this.checked)"> ⛶ Jazdu vždy spustiť na celú obrazovku</label>
  <label class="chk"><input type="checkbox" ${XS.autoNav?'checked':''} onchange="xsSet('autoNav',this.checked)"> 🧭 Po otvorení appky rovno spustiť navigáciu (voľnú jazdu)</label>
  <label class="chk"><input type="checkbox" ${XS.leanFlip?'checked':''} onchange="xsSet('leanFlip',this.checked)"> ↔ Prehodiť ľavý/pravý náklon (ak ukazuje opačne)</label>
@@ -5699,16 +5703,17 @@ async function navReroute(d,ll){if(NAV.busy||!d.navDest)return;NAV.busy=true;try
 function routeCum(r){if(r._cum&&r._cum.length===r.coords.length)return r._cum;const c=[0];for(let i=1;i<r.coords.length;i++)c.push(c[i-1]+hav(r.coords[i-1],r.coords[i]));Object.defineProperty(r,'_cum',{value:c,enumerable:false,configurable:true});return c}
 function routeProg(r,ll){const c=r.coords,cum=routeCum(r);const scan=(a,b)=>{let bi=-1,bd=1e9,bt=0;for(let k=Math.max(0,a);k<Math.min(c.length-1,b);k++){const [dd,t]=segProj(ll,c[k],c[k+1]);if(dd<bd){bd=dd;bi=k;bt=t}}return {i:bi,d:bd,t:bt}};
  let s=NAV.last!=null&&NAV.lastR===r?scan(NAV.last-60,NAV.last+400):{d:1e9};if(s.d>0.06)s=scan(0,c.length);NAV.last=s.i;NAV.lastR=r;if(s.i<0)return null;return {i:s.i,off:s.d,km:cum[s.i]+s.t*(cum[s.i+1]-cum[s.i])}}
-function hideMan(){const e=$('#navMan');if(e)e.style.display='none'}
+function hideMan(){const e=$('#navMan');if(e)e.style.display='none';navTurnMark()}
+let L_turn=null;function navTurnMark(r,m,soon){if(!map)return;if(!r||!m){if(L_turn){L_turn.remove();L_turn=null}return}const ll=r.coords[Math.min(m.i,r.coords.length-1)];const html=`<div class="turnic${soon?' soon':''}">${MAN_AR[m.t]||'⬆'}</div>`;if(!L_turn)L_turn=L.marker(ll,{icon:L.divIcon({className:'',html,iconSize:[40,40],iconAnchor:[20,20]}),zIndexOffset:900}).addTo(map);else{L_turn.setLatLng(ll);if(L_turn._h!==html)L_turn.setIcon(L.divIcon({className:'',html,iconSize:[40,40],iconAnchor:[20,20]}))}L_turn._h=html}
 function navOnPos(d,ll,sp){const r=d.route;if(!r||!r.coords||r.coords.length<2||r.straight){hideMan();return}const pr=routeProg(r,ll);if(!pr){hideMan();return}const now=Date.now();
  if(d.navDest&&!NAV.arrived&&hav(ll,[d.navDest.lat,d.navDest.lng])<0.06){NAV.arrived=true;vib([300,100,300]);if(VOICE.on)say('Ste v cieli');timedXA('brd',`<div style="font-size:60px;line-height:1">🏁</div><div><div class="xt">Si v cieli</div><div class="small">${esc(d.navDest.name||'')}</div><button class="sm" style="margin-top:6px" onclick="xDismiss();navClear()">OK</button></div>`,30)}
  if(trip().quick&&d.navDest&&!NAV.arrived&&!NAV.busy){if(pr.off>0.08)NAV.offN++;else NAV.offN=0;if(NAV.offN>=4&&now-NAV.lastRR>15000){NAV.offN=0;navReroute(d,ll)}}
  const e=$('#navMan');if(!e)return;
  if(pr.off>0.15){if(trip().quick&&d.navDest){e.style.display='';e.innerHTML=`<div class="ar">↻</div><div><div class="nd">Mimo trasy</div><div class="nt">${NAV.busy?'Prepočítavam…':'Vráť sa na trasu alebo počkaj na prepočítanie'}</div></div>`}else hideMan();return}
  const cum=routeCum(r);const man=r.man||[];let m=null;for(const x of man){if(x.t>=1&&x.t<=3)continue;const km=cum[Math.min(x.i,cum.length-1)];if(km>pr.km+0.015){m={...x,km};break}}
- if(!m){hideMan();return}const dist=m.km-pr.km;
+ if(!m){hideMan();navTurnMark();return}const dist=m.km-pr.km;
  const k='m'+m.i;if(VOICE.on){if(dist<0.6&&dist>0.25&&!NAV.said.has(k+'a')){NAV.said.add(k+'a');say('O '+(Math.round(dist*10)*100)+' metrov '+(m.v||m.s))}if(dist<0.09&&!NAV.said.has(k+'b')){NAV.said.add(k+'b');say(m.s)}}
- if(dist<0.12&&!NAV.said.has(k+'z')){NAV.said.add(k+'z');vib(150)}
+ const td=(XS.turnDist||300)/1000,soon=dist<=td;if(soon&&!NAV.said.has(k+'z')){NAV.said.add(k+'z');vib([250,120,250])}e.classList.toggle('soon',soon);navTurnMark(r,m,soon);
  e.style.display='';const html=`<div class="ar">${MAN_AR[m.t]||'⬆'}</div><div style="min-width:0"><div class="nd">${dTxt(dist)}</div><div class="nt">${esc(m.s||'')}</div></div>`;if(e._h!==html){e.innerHTML=html;e._h=html}}
 
 /* --- OSRM záloha: slovenské pokyny z typu manévru --- */
@@ -5737,7 +5742,7 @@ function hudUpdate(){if(!document.body.classList.contains('rfull'))return;const 
  const lb=g('#rpLimBox'),hl=g('#hLimBox');if(lb&&hl){hl.style.display=lb.style.display;g('#hLim').textContent=g('#rpLim').textContent}
  const ln=g('#rpLeanBox'),hn=g('#hLean');if(ln&&hn)hn.textContent=ln.style.display==='none'?'':g('#rpLean').textContent;
  const rm=g('#rpRem'),hr=g('#hRem');if(rm&&hr){let t='';if(day()&&day().route&&rm.firstChild){const km=(rm.firstChild.textContent||'').trim(),tm=(rm.textContent.match(/\d{1,2}:\d{2}/)||[''])[0];t=km&&km!=='–'?km+(tm?' · 🏁 '+tm:''):''}hr.style.display=t&&t!=='–'?'':'none';hr.textContent=t}
- const nm=g('#navMan'),hm=g('#hMan');if(nm&&hm){hm.style.display=nm.style.display;if(hm.innerHTML!==nm.innerHTML)hm.innerHTML=nm.innerHTML}}
+ const nm=g('#navMan'),hm=g('#hMan');if(nm&&hm){hm.style.display=nm.style.display;hm.className=nm.className;if(hm.innerHTML!==nm.innerHTML)hm.innerHTML=nm.innerHTML}}
 
 /* ================= Štart ================= */
 (async function init(){
