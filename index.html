@@ -3867,6 +3867,21 @@ label.chk{display:flex;gap:8px;align-items:center;margin:8px 0;color:var(--text)
 .navbar{display:flex;gap:6px;margin-bottom:6px}.navbar input{flex:1;font-size:16px}.navres{max-height:40vh;overflow:auto;margin-bottom:6px}
 .navman{display:flex;align-items:center;gap:14px;background:#0f5132;border:2px solid #22c55e;border-radius:16px;padding:10px 16px;margin-bottom:8px;color:#fff}
 .navman .ar{font-size:54px;line-height:1;flex:none;width:64px;text-align:center}.navman .nd{font:800 34px system-ui,sans-serif}.navman .nt{font-size:17px;font-weight:600;line-height:1.25}
+body.rfull header,body.rfull aside,body.rfull #viewHead,body.rfull #content,body.rfull #toolbar,body.rfull #modeHint{display:none!important}
+body.rfull .layout{display:block}body.rfull main{padding:0}
+body.rfull #mapWrap{position:fixed;inset:0;z-index:1500;margin:0}
+body.rfull #map{height:100vh!important;height:100dvh!important;border-radius:0;border:0;min-height:0}
+body.rfull .leaflet-top{top:calc(env(safe-area-inset-top) + 96px)}body.rfull .leaflet-top.leaflet-right{right:62px}
+#hud{display:none}body.rfull #hud{display:block}
+#hMan{position:fixed;top:calc(env(safe-area-inset-top) + 8px);left:8px;right:70px;z-index:2000;margin:0;box-shadow:0 6px 20px rgba(0,0,0,.5)}
+#hud .hspd{position:fixed;left:10px;bottom:calc(env(safe-area-inset-bottom) + 14px);z-index:2000;background:rgba(10,12,16,.9);border:1px solid #333;border-radius:18px;padding:8px 14px;display:flex;align-items:center;gap:12px;color:#fff;box-shadow:0 6px 20px rgba(0,0,0,.5)}
+#hud .hv{font:800 46px/1 system-ui,sans-serif;text-align:center}#hud .hl{font-size:11px;color:#aaa;text-align:center;text-transform:uppercase}#hud .hl2{font:700 18px system-ui;color:#ddd}
+body.overspd #hSpd{color:#ef4444}body.overspd #hLim{animation:xpulse 1s infinite}
+#hud .hrem{position:fixed;right:10px;bottom:calc(env(safe-area-inset-bottom) + 14px);z-index:2000;background:rgba(10,12,16,.9);border:1px solid #333;border-radius:14px;padding:8px 12px;color:#fff;font-weight:700;font-size:15px;max-width:45vw;text-align:right}
+#hud .hbtns{position:fixed;right:8px;top:calc(env(safe-area-inset-top) + 8px);z-index:2001;display:flex;flex-direction:column;gap:8px}
+#hud .hbtns button{width:52px;height:52px;border-radius:50%;padding:0;justify-content:center;font-size:22px;background:rgba(10,12,16,.9);border:1px solid #444;box-shadow:0 3px 10px rgba(0,0,0,.5)}
+#hud .hbtns button.on{border-color:var(--acc);background:#3a2410}#hud .hbtns button.rec{background:#b91c1c;border-color:#fff}
+body.rfull .xal{top:calc(env(safe-area-inset-top) + 128px);bottom:auto}body.rfull #toast{bottom:calc(env(safe-area-inset-bottom) + 110px)}
 #xReplay input[type=range]{width:220px}#xReplay select{width:auto}
 .xal .xd{white-space:nowrap}.xal .xt{white-space:nowrap}
 @media (max-width:860px){body.riding aside,body.riding header{display:none}body.riding .ridepanel{grid-template-columns:repeat(3,1fr)}
@@ -4466,6 +4481,7 @@ function onPos(p){const d=day();if(!d)return;const ll=[p.coords.latitude,p.coord
  if(RIDE.rec&&(p.coords.accuracy||0)<60){d.track=d.track||[];const last=d.track[d.track.length-1];if(!last||hav(last,ll)>0.015){d.track.push([+ll[0].toFixed(6),+ll[1].toFixed(6),Math.round(RIDE.pos.t/1000),p.coords.speed!=null?+(p.coords.speed*3.6).toFixed(1):null]);if(Date.now()-RIDE.lastSave>15000){save();RIDE.lastSave=Date.now()}}}
  try{extOnPos(d,ll,p)}catch(e){console.warn('ext',e)}
  try{navOnPos(d,ll)}catch(e){console.warn('nav',e)}
+ try{hudUpdate()}catch(e){}
  updateRide()}
 function navInfo(d,ll){const rs=routeSample(d);if(rs.R.length<2)return null;let bi=0,bd=1e9;for(let k=0;k<rs.R.length;k++){const dd=hav(rs.R[k],ll);if(dd<bd){bd=dd;bi=k}}
  const tot=rs.cum[rs.cum.length-1],cur=rs.cum[bi];const tl=timeline(d);const nx=tl.find(x=>x.km>cur+0.05&&x.i>0);const spdAvg=d.route&&d.route.duration?d.route.distance/1000/(d.route.duration/3600):60;
@@ -4484,7 +4500,7 @@ function updateRide(){if(S.view!=='ride'||!RIDE.pos)return;const d=day(),ll=RIDE
 function renderRideHead(){const d=day(),i=dayIndex(d);
  $('#viewHead').innerHTML=`<div class="headrow"><h2>${trip().quick?'🧭 Navigácia':`🏍️ Jazda – Deň ${i+1}${d.title?' – '+esc(d.title):''}`}</h2><div class="grow"></div>
  <button class="${RIDE.rec?'active':'primary'}" onclick="toggleRec()">${RIDE.rec?'⏸ Pauza':'⏺ Nahrávať jazdu'}</button><button onclick="sharePos()">📤 Poloha</button><button class="${G.code?'active':''}" onclick="grpDialog()">👥 Skupina${G.code?' ('+(Object.keys(G.mem).length+1)+')':''}</button><button onclick="hazDialog()">⚠️ Hlásiť</button><button onclick="sosOpen()" title="Pomoc na ceste">🆘</button><button onclick="xSettings()" title="Nastavenia upozornení">⚙️</button><button class="${VOICE.on?'active':''}" onclick="toggleVoice()">${VOICE.on?'🔊 Hlas':'🔇 Hlas'}</button>
- <button class="${RIDE.follow?'active':''}" onclick="RIDE.follow=!RIDE.follow;renderRideHead();updateRide()">🎯 Sledovať</button><button onclick="rideEnd('${d.id}')">✕ Koniec</button></div>
+ <button class="primary" onclick="rideFull(true)" title="Mapa s upozorneniami cez celú obrazovku">⛶ Celá obrazovka</button><button class="${RIDE.follow?'active':''}" onclick="RIDE.follow=!RIDE.follow;renderRideHead();updateRide()">🎯 Sledovať</button><button onclick="rideEnd('${d.id}')">✕ Koniec</button></div>
  ${navHeadHtml(d)}
  <div class="stats ridepanel"><div class="stat"><div class="v" id="rpSpd" style="font-size:30px">–</div><div class="l">km/h</div></div><div class="stat" id="rpLimBox" style="display:none"><div id="rpLim" class="xsign sm"></div><div class="l">limit</div></div><div class="stat" id="rpLeanBox" style="display:none"><div class="v" id="rpLean" style="font-size:24px">–</div><div class="l">náklon</div></div><div class="stat"><div class="v" id="rpNext">–</div></div><div class="stat"><div class="v" id="rpRem">–</div></div></div>
  <div class="small" id="rpInfo" style="margin:-4px 0 8px">Čakám na GPS…</div>`;if(RIDE.pos)updateRide()}
@@ -5358,8 +5374,8 @@ function extRideStart(d){motionStart();XR.prev=null;XR.prevH=null;XR.lastIdx=nul
  const b=garBike();if(b){const due=b.items.map(it=>[it,garStat(b,it)]).filter(x=>x[1].lvl);if(due.length)setTimeout(()=>toast('🔧 '+b.name+': '+due.slice(0,3).map(([it,s])=>it.name+(s.lvl===2?' – po termíne':' – '+garLeftTxt(s))).join(' · '),7000),1500)}
  if(d.route&&routeCoords(d).length>1&&!roadOk(d)&&(XS.radar||XS.limits))loadRoadData(d,true).then(()=>{if(!(d.ccs&&d.ccs.sig===routeSig(d)))loadCountries(d,true)});
  else if(d.route&&!(d.ccs&&d.ccs.sig===routeSig(d)))loadCountries(d,true);
- if(XS.haz)hazLoad();if(G.code)grpListen()}
-function extRideEnd(){motionStop();showXA('','');document.body.classList.remove('overspd');grpUnlisten()}
+ if(XS.haz)hazLoad();if(G.code)grpListen();if(XS.rFull)rideFull(true)}
+function extRideEnd(){if(document.body.classList.contains('rfull'))rideFull(false);motionStop();showXA('','');document.body.classList.remove('overspd');grpUnlisten()}
 function garFlush(){if(XR.km>0.05){const b=garBike();if(b){b.odo=Math.round((b.odo+XR.km)*10)/10;garSave();toast(`🔧 ${b.name}: +${XR.km.toFixed(1).replace('.',',')} km na tachometri (${Math.round(b.odo).toLocaleString('sk-SK')} km)`,4500)}}XR.km=0}
 
 /* ---------- nastavenia ---------- */
@@ -5370,6 +5386,7 @@ function xSettings(){xModal(`<h4>⚙️ Upozornenia počas jazdy</h4>
  <label class="chk"><input type="checkbox" ${XS.haz?'checked':''} onchange="xsSet('haz',this.checked)"> ⚠️ Hlásenia motorkárov (olej, štrk, polícia…)</label>
  <label class="chk"><input type="checkbox" ${XS.vib?'checked':''} onchange="xsSet('vib',this.checked)"> 📳 Vibrovať pri výstrahe (Android)</label>
  <label>👥 Výstraha pri zaostaní člena skupiny o viac ako</label><select onchange="xsSet('lagKm',+this.value)">${[3,5,8,10,15,20,30].map(v=>`<option value="${v}" ${XS.lagKm==v?'selected':''}>${v} km</option>`).join('')}</select>
+ <label class="chk"><input type="checkbox" ${XS.rFull?'checked':''} onchange="xsSet('rFull',this.checked)"> ⛶ Jazdu vždy spustiť na celú obrazovku</label>
  <label class="chk"><input type="checkbox" ${XS.autoNav?'checked':''} onchange="xsSet('autoNav',this.checked)"> 🧭 Po otvorení appky rovno spustiť navigáciu (voľnú jazdu)</label>
  <label class="chk"><input type="checkbox" ${XS.leanFlip?'checked':''} onchange="xsSet('leanFlip',this.checked)"> ↔ Prehodiť ľavý/pravý náklon (ak ukazuje opačne)</label>
  <div class="small muted" style="margin-top:8px">Radary sú z OpenStreetMap (pevné a úsekové), zapnuté vo všetkých krajinách. Mobilné radary appka nepozná.</div>
@@ -5705,6 +5722,22 @@ function osrmMan(rt,coords){const out=[];let from=0;const legs=rt.legs||[];legs.
   else if(m.type==='merge'){t=25;s='Zaraďte sa'+nm}else if(m.type==='new name'||m.type==='continue'){if(md==='straight'||!md)return;const x=T[md]||[8,'Pokračujte'];t=x[0];s=x[1]+nm}
   else{const x=T[md]||[8,'Pokračujte'];t=x[0];s=x[1]+nm}
   out.push({i:bi,t,s,v:s})}));return out}
+
+/* ================= ⛶ JAZDA NA CELÚ OBRAZOVKU ================= */
+function rideFull(on){if(on==null)on=!document.body.classList.contains('rfull');document.body.classList.toggle('rfull',on);
+ let h=$('#hud');if(on&&!h){h=document.createElement('div');h.id='hud';document.body.appendChild(h)}
+ if(h)h.innerHTML=on?`<div id="hMan" class="navman" style="display:none"></div>
+  <div class="hspd"><div><div id="hSpd" class="hv">–</div><div class="hl">km/h</div></div><div id="hLimBox" style="display:none"><div id="hLim" class="xsign sm"></div></div><div id="hLean" class="hl2"></div></div>
+  <div id="hRem" class="hrem" style="display:none"></div>
+  <div class="hbtns"><button onclick="rideFull(false)" title="Zavrieť celú obrazovku">✕</button><button onclick="rideFull(false);setTimeout(()=>{const q=$('#navQ');if(q){q.focus();q.scrollIntoView()}},150)" title="Hľadať cieľ">🔍</button><button onclick="hazDialog()" title="Nahlásiť">⚠️</button><button id="hFol" class="${RIDE.follow?'on':''}" onclick="RIDE.follow=!RIDE.follow;this.classList.toggle('on',RIDE.follow);updateRide()" title="Sledovať polohu">🎯</button><button id="hRec" class="${RIDE.rec?'rec':''}" onclick="toggleRec();this.classList.toggle('rec',RIDE.rec)" title="Nahrávať jazdu">⏺</button><button onclick="grpDialog()" title="Skupina">👥</button></div>`:'';
+ try{if(on){const el=document.documentElement;if(!document.fullscreenElement&&el.requestFullscreen)el.requestFullscreen({navigationUI:'hide'}).catch(()=>{})}else if(document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen().catch(()=>{})}catch(e){}
+ setTimeout(()=>{if(map){map.invalidateSize();if(RIDE.pos&&RIDE.follow)map.setView(RIDE.pos.ll,on?Math.max(map.getZoom(),15):map.getZoom())}hudUpdate()},250);if(!on&&S.view==='ride')renderRideHead()}
+function hudUpdate(){if(!document.body.classList.contains('rfull'))return;const g=id=>$(id);
+ const sp=g('#rpSpd'),hs=g('#hSpd');if(sp&&hs)hs.textContent=sp.textContent;
+ const lb=g('#rpLimBox'),hl=g('#hLimBox');if(lb&&hl){hl.style.display=lb.style.display;g('#hLim').textContent=g('#rpLim').textContent}
+ const ln=g('#rpLeanBox'),hn=g('#hLean');if(ln&&hn)hn.textContent=ln.style.display==='none'?'':g('#rpLean').textContent;
+ const rm=g('#rpRem'),hr=g('#hRem');if(rm&&hr){let t='';if(day()&&day().route&&rm.firstChild){const km=(rm.firstChild.textContent||'').trim(),tm=(rm.textContent.match(/\d{1,2}:\d{2}/)||[''])[0];t=km&&km!=='–'?km+(tm?' · 🏁 '+tm:''):''}hr.style.display=t&&t!=='–'?'':'none';hr.textContent=t}
+ const nm=g('#navMan'),hm=g('#hMan');if(nm&&hm){hm.style.display=nm.style.display;if(hm.innerHTML!==nm.innerHTML)hm.innerHTML=nm.innerHTML}}
 
 /* ================= Štart ================= */
 (async function init(){
