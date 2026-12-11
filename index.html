@@ -3875,16 +3875,32 @@ body.rfull .layout{display:block}body.rfull main{padding:0}
 body.rfull #mapWrap{position:fixed;inset:0;z-index:1500;margin:0}
 body.rfull #map{height:100vh!important;height:100dvh!important;border-radius:0;border:0;min-height:0}
 body.rfull .leaflet-top{top:calc(env(safe-area-inset-top) + 96px)}body.rfull .leaflet-top.leaflet-right{right:62px}
-#hud{display:none}body.rfull #hud{display:block}
-#hMan{position:fixed;top:calc(env(safe-area-inset-top) + 8px);left:8px;right:70px;z-index:2000;margin:0;box-shadow:0 6px 20px rgba(0,0,0,.5)}
-#hud .hspd{position:fixed;left:10px;bottom:calc(env(safe-area-inset-bottom) + 14px);z-index:2000;background:rgba(10,12,16,.9);border:1px solid #333;border-radius:18px;padding:8px 14px;display:flex;align-items:center;gap:12px;color:#fff;box-shadow:0 6px 20px rgba(0,0,0,.5)}
-#hud .hv{font:800 46px/1 system-ui,sans-serif;text-align:center}#hud .hl{font-size:11px;color:#aaa;text-align:center;text-transform:uppercase}#hud .hl2{font:700 18px system-ui;color:#ddd}
-body.overspd #hSpd{color:#ef4444}body.overspd #hLim{animation:xpulse 1s infinite}
-#hud .hrem{position:fixed;right:10px;bottom:calc(env(safe-area-inset-bottom) + 14px);z-index:2000;background:rgba(10,12,16,.9);border:1px solid #333;border-radius:14px;padding:8px 12px;color:#fff;font-weight:700;font-size:15px;max-width:45vw;text-align:right}
-#hud .hbtns{position:fixed;right:8px;top:calc(env(safe-area-inset-top) + 8px);z-index:2001;display:flex;flex-direction:column;gap:8px}
-#hud .hbtns button{width:52px;height:52px;border-radius:50%;padding:0;justify-content:center;font-size:22px;background:rgba(10,12,16,.9);border:1px solid #444;box-shadow:0 3px 10px rgba(0,0,0,.5)}
-#hud .hbtns button.on{border-color:var(--acc);background:#3a2410}#hud .hbtns button.rec{background:#b91c1c;border-color:#fff}
-body.rfull .xal{top:calc(env(safe-area-inset-top) + 128px);bottom:auto}body.rfull #toast{bottom:calc(env(safe-area-inset-bottom) + 110px)}
+#hud{display:none}body.rfull #hud{display:block}body.rfull #mapWrap{overflow:hidden;background:#e8e6e1}
+#map.rot{transition:transform .7s linear;border-radius:0}#map.rot .leaflet-control-container{display:none}
+#map.rot .leaflet-marker-icon>div:not(.meic){transform:rotate(var(--rh,0deg))}
+body.rfull .leaflet-top{top:calc(env(safe-area-inset-top) + 130px)}body.rfull .leaflet-top.leaflet-right{right:66px}
+.meic{transition:transform .5s linear}
+.htop{position:fixed;top:0;left:0;right:0;z-index:2000;background:#111;color:#fff;display:flex;align-items:center;gap:16px;padding:calc(env(safe-area-inset-top) + 12px) 18px 14px;box-shadow:0 4px 18px rgba(0,0,0,.45);border-bottom:4px solid #111}
+.htop .ar{flex:none;width:68px;display:flex;justify-content:center}.htop .nd{font:800 38px/1.05 system-ui,sans-serif}.htop .nt{font:700 21px/1.2 system-ui,sans-serif;color:#7cc4ff;margin-top:2px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.htop.soon{border-bottom-color:#ff7a1a;animation:tpulse 1s infinite}.htop.soon .nd{color:#ffd166;font-size:46px}
+.hright{position:fixed;right:10px;top:calc(env(safe-area-inset-top) + 140px);z-index:2001;display:flex;flex-direction:column;gap:10px}
+.hright button{width:54px;height:54px;border-radius:50%;padding:0;justify-content:center;font-size:22px;background:#fff;color:#111;border:0;box-shadow:0 3px 12px rgba(0,0,0,.35)}
+.hright button.on{background:#ffe8d6;outline:3px solid var(--acc)}.hright button.rec{background:#dc2626;color:#fff}
+.hrecenter{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 170px);z-index:2001;background:#fff;color:#111;border:0;border-radius:24px;padding:12px 20px;font-weight:800;font-size:16px;box-shadow:0 3px 12px rgba(0,0,0,.35)}
+.hspd{position:fixed;left:12px;bottom:calc(env(safe-area-inset-bottom) + 104px);z-index:2000;display:flex;flex-direction:column-reverse;align-items:center;gap:8px}
+.hsc{width:86px;height:86px;border-radius:50%;background:#262a31;border:5px solid #4b5563;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 3px 12px rgba(0,0,0,.45)}
+.hsc b{font:800 32px/1 system-ui,sans-serif}.hsc span{font-size:11px;color:#cbd5e1}body.overspd .hsc{background:#b91c1c;border-color:#fecaca}body.overspd #hLim{animation:xpulse 1s infinite}
+.hl2{font:800 16px system-ui;color:#111;background:#fff;border-radius:10px;padding:2px 6px;box-shadow:0 2px 6px rgba(0,0,0,.3)}.hl2:empty{display:none}
+.hstreet{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 108px);z-index:2000;background:#fff;color:#111;font-weight:800;font-size:18px;padding:10px 18px;border-radius:24px;box-shadow:0 3px 12px rgba(0,0,0,.35);max-width:46vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hhaz{position:fixed;right:12px;bottom:calc(env(safe-area-inset-bottom) + 104px);z-index:2000;width:78px;height:78px;border-radius:22px;background:#fde047;border:0;font-size:36px;justify-content:center;padding:0;box-shadow:0 3px 12px rgba(0,0,0,.35)}
+.hsheet{position:fixed;left:0;right:0;bottom:0;z-index:2000;background:#fff;color:#111;border-radius:22px 22px 0 0;padding:12px 14px calc(env(safe-area-inset-bottom) + 14px);display:flex;align-items:center;gap:10px;box-shadow:0 -4px 18px rgba(0,0,0,.25)}
+.hsb{width:54px;height:54px;border-radius:50%;background:#f1f3f5;border:0;color:#111;font-size:22px;justify-content:center;padding:0;flex:none}
+.hmid{flex:1;text-align:center;min-width:0}.heta{font:800 30px/1.1 system-ui,sans-serif}.hinf{font-size:16px;color:#444;margin-top:2px}.hdst{font-weight:800;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hwhere{font:800 20px system-ui;cursor:pointer}.hgo{margin-top:8px;width:100%;justify-content:center;background:#16a34a;color:#fff;border:0;border-radius:14px;padding:14px;font-size:19px;font-weight:800}
+.hattr{position:absolute;left:12px;top:-18px;font-size:10px;color:#555;background:rgba(255,255,255,.7);padding:0 4px;border-radius:4px}
+.hsearch{position:fixed;inset:0;z-index:2600;background:var(--bg);padding:calc(env(safe-area-inset-top) + 12px) 12px 12px;overflow:auto}
+.navres .item .go{background:#16a34a;color:#fff;border:0;font-weight:800;white-space:nowrap}
+body.rfull .xal{top:auto;bottom:calc(env(safe-area-inset-bottom) + 200px)}body.rfull #toast{bottom:calc(env(safe-area-inset-bottom) + 200px)}
 #xReplay input[type=range]{width:220px}#xReplay select{width:auto}
 .xal .xd{white-space:nowrap}.xal .xt{white-space:nowrap}
 @media (max-width:860px){body.riding aside,body.riding header{display:none}body.riding .ridepanel{grid-template-columns:repeat(3,1fr)}
@@ -4103,7 +4119,7 @@ async function searchPlace(){
  box.style.display='block';box.innerHTML='<div class="r"><span>Hľadám…</span></div>';
  try{searchCache=await geoSearch(q);
   if(!searchCache.length){box.innerHTML='<div class="r"><span>Nič sa nenašlo.</span><button class="sm" onclick="closeSearch()">✕</button></div>';return}
-  box.innerHTML=searchCache.map((x,i)=>`<div class="r"><span>${esc(x.display_name)}</span><button class="sm" onclick="searchGo(${i})">👁</button>${S.view==='day'?`<button class="sm" onclick="searchAdd(${i},'wp')">➕ Trasa</button><button class="sm" onclick="searchAdd(${i},'poi')">⭐</button><button class="sm" onclick="searchAdd(${i},'acc')">🏨</button>`:''}</div>`).join('')+'<div class="r"><span></span><button class="sm" onclick="closeSearch()">Zavrieť</button></div>';
+  box.innerHTML=searchCache.map((x,i)=>`<div class="r"><span>${esc(x.display_name)}</span><button class="sm" onclick="searchGo(${i})">👁</button><button class="sm primary" onclick="closeSearch();navTo(${+(+x.lat).toFixed(6)},${+(+x.lon).toFixed(6)},${esc(JSON.stringify(x.name||String(x.display_name).split(',')[0]))})">▶ Navigovať</button>${S.view==='day'?`<button class="sm" onclick="searchAdd(${i},'wp')">➕ Trasa</button><button class="sm" onclick="searchAdd(${i},'poi')">⭐</button><button class="sm" onclick="searchAdd(${i},'acc')">🏨</button>`:''}</div>`).join('')+'<div class="r"><span></span><button class="sm" onclick="closeSearch()">Zavrieť</button></div>';
  }catch(e){box.innerHTML='<div class="r"><span>Vyhľadávanie zlyhalo – skontroluj internet.</span><button class="sm" onclick="closeSearch()">✕</button></div>'}
 }
 function closeSearch(){$('#searchRes').style.display='none';L_search.clearLayers()}
@@ -4137,7 +4153,7 @@ async function valhalla(pts,alts){const t=trip();const o={locations:pts.map((p,i
   costing_options:{motorcycle:{use_highways:t.avoidHighways?0:1,use_tolls:t.avoidHighways?0.3:0.6}}};if(alts&&pts.length===2)o.alternates=2;
  const ctl=new AbortController();const tm=setTimeout(()=>ctl.abort(),25000);
  try{const r=await fetch('https://valhalla1.openstreetmap.de/route?json='+encodeURIComponent(JSON.stringify(o)),{signal:ctl.signal});let j=await r.json();if(!j.trip&&/lang|locale/i.test(j.error||'')){delete o.language;j=await (await fetch('https://valhalla1.openstreetmap.de/route?json='+encodeURIComponent(JSON.stringify(o)),{signal:ctl.signal})).json()}if(!j.trip)throw new Error(j.error||'Valhalla '+r.status);
-  const conv=tr=>{let coords=[];const man=[];tr.legs.forEach((l,k)=>{const c=decPoly6(l.shape);const off=k?coords.length-1:0;(l.maneuvers||[]).forEach(m=>{if(k<tr.legs.length-1&&m.type>=4&&m.type<=6)return;man.push({i:m.begin_shape_index+off,t:m.type,s:m.instruction||'',v:m.verbal_pre_transition_instruction||m.instruction||''})});coords=coords.concat(k?c.slice(1):c)});return {geometry:{coordinates:coords},distance:tr.summary.length*1000,duration:tr.summary.time,man}};
+  const conv=tr=>{let coords=[];const man=[];tr.legs.forEach((l,k)=>{const c=decPoly6(l.shape);const off=k?coords.length-1:0;(l.maneuvers||[]).forEach(m=>{if(k<tr.legs.length-1&&m.type>=4&&m.type<=6)return;man.push({i:m.begin_shape_index+off,t:m.type,s:m.instruction||'',v:m.verbal_pre_transition_instruction||m.instruction||'',n:(m.street_names||[]).join(' / ')})});coords=coords.concat(k?c.slice(1):c)});return {geometry:{coordinates:coords},distance:tr.summary.length*1000,duration:tr.summary.time,man}};
   return {routes:[conv(j.trip),...(j.alternates||[]).map(a=>conv(a.trip))],noHw:!!t.avoidHighways}}finally{clearTimeout(tm)}}
 async function osrm(pts,alts){
  if(Date.now()>VAL_DOWN){try{return await valhalla(pts,alts)}catch(e){VAL_DOWN=Date.now()+120000}}
@@ -5468,6 +5484,7 @@ function drawExt(fit){if(!map)return;if(!L_ext)L_ext=L.layerGroup().addTo(map);L
   if(X.pickLL)L.marker(X.pickLL,{icon:emIcon('📍')}).addTo(L_ext);
   if(fit&&b.length&&!X.pickLL){if(b.length===1)map.setView(b[0],12);else map.fitBounds(b,{padding:[30,30],maxZoom:13})}return}
  if(S.view!=='day'&&S.view!=='ride')return;const d=day();if(!d)return;const R=roadOk(d);
+ if(S.view==='ride'&&document.body.classList.contains('rfull')&&d.route&&d.route.coords&&d.route.coords.length>1){L.polyline(d.route.coords,{color:'#1e1b4b',weight:16,opacity:.85,interactive:false}).addTo(L_ext);L.polyline(d.route.coords,{color:'#7c3aed',weight:10,interactive:false}).addTo(L_ext)}
  if(R){const rs=routeSample(d);R.cams.forEach(c=>L.marker([c.lat,c.lng],{icon:camIcon(c.max)}).bindTooltip('📸 Radar'+(c.max>0?' '+c.max+' km/h':'')+' · km '+c.km.toFixed(1)).addTo(L_ext));
   R.secs.forEach(s=>{const pts=rs.R.filter((p,i)=>rs.cum[i]>=s.a&&rs.cum[i]<=s.b);if(pts.length>1)L.polyline(pts,{color:'#ef4444',weight:10,opacity:.35}).bindTooltip('⏱ Úsekové meranie'+(s.max>0?' '+s.max+' km/h':'')+' · '+(s.b-s.a).toFixed(1)+' km').addTo(L_ext)})}
  else if(S.view==='ride')XL.cams.forEach(c=>L.marker([c.lat,c.lng],{icon:camIcon(c.max)}).addTo(L_ext));
@@ -5670,34 +5687,34 @@ function quickTrip(){let t=S.trips.find(x=>x.quick);if(!t){t=newTrip('🧭 Voľn
 function quickNav(){if(S.view==='ride')leaveRide();if(C.unsub){try{C.unsub()}catch(e){}C.unsub=null}const t=quickTrip();const today=todayStr();let d=t.days.find(x=>x.date===today);
  if(!d){d=newDay(today);d.title='Voľná jazda';t.days.push(d)}
  if(S.tripId!==t.id)NAV.prev={tripId:S.tripId,dayId:S.dayId};S.tripId=t.id;S.dayId=d.id;
- d.waypoints=[];d.route=null;d.navDest=null;NAV.arrived=false;NAV.offN=0;NAV.said=new Set();save();renderTripSel();startRide();
+ d.waypoints=[];d.route=null;d.navDest=null;NAV.arrived=false;NAV.offN=0;NAV.preview=false;NAV.cur=null;NAV.said=new Set();save();renderTripSel();startRide();if(XS.quickFull!==false)rideFull(true);
  photosFor(t.id).then(p=>{S.photos=p||[]}).catch(()=>{});
  setTimeout(()=>{const q=$('#navQ');if(q&&window.innerWidth>860)q.focus()},300)}
 async function rideEnd(id){leaveRide();hideMan();if(trip().quick&&NAV.prev&&S.trips.some(t=>t.id===NAV.prev.tripId)){const p=NAV.prev;NAV.prev=null;await selectTrip(p.tripId);if(p.dayId&&trip().days.some(x=>x.id===p.dayId))S.dayId=p.dayId;S.view='overview';save();renderAll(true)}else openDay(id)}
 function navHeadHtml(d){const q=trip().quick;const t=trip();let h='';
  if(q){const dst=d.navDest;h+=`<div class="navbar"><input id="navQ" placeholder="🔎 Kam ideš? Adresa, mesto, miesto…" value="" onkeydown="if(event.key==='Enter')navSearch()"><button class="primary" onclick="navSearch()">Hľadať</button>${dst?`<button onclick="navClear()">✕ Cieľ</button>`:''}</div>
-  <div id="navRes"></div>
+  <div id="navRes"></div>${NAV.preview&&d.navDest&&d.route?`<button class="hgo" style="margin:4px 0 8px" onclick="navStart();renderRideHead()">▶ Spustiť navigáciu do: ${esc(d.navDest.name||'cieľa')}</button>`:''}
   <div class="small" style="margin:4px 0 8px;display:flex;gap:6px;flex-wrap:wrap;align-items:center">${dst?`<span>🏁 <b>${esc(dst.name||'Cieľ')}</b></span><span class="grow"></span>`:'<span class="muted">Voľná jazda – vidíš polohu, radary a limity. Cieľ zadaj hore alebo ťukni do mapy.</span><span class="grow"></span>'}
   <button class="sm ${t.routeStyle!=='curvy'&&!t.avoidHighways?'active':''}" onclick="navStyle('fast')">⚡ Najrýchlejšie</button><button class="sm ${t.routeStyle!=='curvy'&&t.avoidHighways?'active':''}" onclick="navStyle('nohw')">🛣️ Bez diaľnic</button><button class="sm ${t.routeStyle==='curvy'?'active':''}" onclick="navStyle('curvy')">🌀 Kľukato</button></div>`}
  return h+'<div id="navMan" class="navman" style="display:none"></div>'}
 function navStyle(s){const t=trip();t.routeStyle=s==='curvy'?'curvy':'fast';t.avoidHighways=s!=='fast';save();const d=day();if(d.navDest&&RIDE.pos)navTo(d.navDest.lat,d.navDest.lng,d.navDest.name);else renderRideHead()}
-async function navSearch(){const q=($('#navQ')||{}).value;const box=$('#navRes');if(!q||!q.trim()||!box)return;box.innerHTML='<div class="small muted">Hľadám…</div>';
+async function navSearch(qid,bid){qid=qid||'navQ';bid=bid||'navRes';const q=($('#'+qid)||{}).value;const box=$('#'+bid);if(!q||!q.trim()||!box)return;box.innerHTML='<div class="small muted">Hľadám…</div>';
  const me=RIDE.pos?RIDE.pos.ll:(map?[map.getCenter().lat,map.getCenter().lng]:null);let res=[];
  try{let u=`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=8&accept-language=sk&q=${encodeURIComponent(q.trim())}`;if(me)u+=`&viewbox=${(me[1]-1.5).toFixed(3)},${(me[0]+1).toFixed(3)},${(me[1]+1.5).toFixed(3)},${(me[0]-1).toFixed(3)}`;const r=await fetch(u);if(!r.ok)throw 0;res=await r.json()}catch(e){try{res=await geoSearch(q.trim())}catch(e2){res=[]}}
  NAV.res=res.map(x=>({lat:+x.lat,lng:+x.lon,name:x.name||String(x.display_name||'').split(',')[0],full:x.display_name||'',km:me?hav(me,[+x.lat,+x.lon]):null}));
- box.innerHTML=NAV.res.length?`<div class="list navres">${NAV.res.map((x,i)=>`<div class="item" onclick="navPick(${i})" style="cursor:pointer"><span class="grow"><b>${esc(x.name)}</b><br><span class="small muted">${esc(x.full)}</span></span>${x.km!=null?`<span class="small" style="white-space:nowrap">${x.km<10?x.km.toFixed(1).replace('.',','):Math.round(x.km)} km</span>`:''}<button class="sm primary">🧭</button></div>`).join('')}</div>`:'<div class="small muted">Nič sa nenašlo – skús inak napísať.</div>'}
-function navPick(i){const x=NAV.res[i];if(!x)return;const b=$('#navRes');if(b)b.innerHTML='';navTo(x.lat,x.lng,x.name)}
-function navMapClick(e){const lat=+e.latlng.lat.toFixed(6),lng=+e.latlng.lng.toFixed(6);L.popup().setLatLng(e.latlng).setContent(`<div class="pop"><button onclick="map.closePopup();navTo(${lat},${lng},null)">🧭 Navigovať sem</button></div>`).openOn(map)}
+ box.innerHTML=NAV.res.length?`<div class="list navres">${NAV.res.map((x,i)=>`<div class="item" style="cursor:pointer" onclick="navPick(${i})"><span class="grow"><b>${esc(x.name)}</b><br><span class="small muted">${esc(x.full)}</span>${x.km!=null?`<br><span class="small">📍 ${x.km<10?x.km.toFixed(1).replace('.',','):Math.round(x.km)} km odtiaľto</span>`:''}</span><button class="go" onclick="event.stopPropagation();navPick(${i})">▶ Navigovať</button></div>`).join('')}</div>`:'<div class="small muted">Nič sa nenašlo – skús inak napísať.</div>'}
+function navPick(i){const x=NAV.res[i];if(!x)return;['#navRes','#navRes2'].forEach(id=>{const b=$(id);if(b)b.innerHTML=''});hudSearch(false);navTo(x.lat,x.lng,x.name)}
+function navMapClick(e){if(PRO.rot){hudFollow(false);return}const lat=+e.latlng.lat.toFixed(6),lng=+e.latlng.lng.toFixed(6);L.popup().setLatLng(e.latlng).setContent(`<div class="pop"><button onclick="map.closePopup();navTo(${lat},${lng},null)">🧭 Navigovať sem</button></div>`).openOn(map)}
 async function navTo(lat,lng,name){const d=day();if(!d)return;if(!trip().quick){quickNav();return navTo(lat,lng,name)}
- const go=async me=>{NAV.busy=true;if(!name)name=await reverseName(lat,lng)||'Cieľ';d.navDest={lat,lng,name};d.waypoints=[{lat:+me[0].toFixed(6),lng:+me[1].toFixed(6),name:'Moja poloha'},{lat,lng,name}];
+ const go=async me=>{NAV.busy=true;hudUpdate();if(!name)name=await reverseName(lat,lng)||'Cieľ';d.navDest={lat,lng,name};d.waypoints=[{lat:+me[0].toFixed(6),lng:+me[1].toFixed(6),name:'Moja poloha'},{lat,lng,name}];
   NAV.arrived=false;NAV.offN=0;NAV.said=new Set();NAV.lastRR=Date.now();toast('🧭 Počítam trasu do: '+name,2500);await routeDay(d,true);NAV.busy=false;
-  if(d.route&&d.route.coords&&d.route.coords.length>1){try{RIDE.follow=false;map.fitBounds(d.route.coords,{padding:[40,40]});setTimeout(()=>{RIDE.follow=true;renderRideHead()},4000)}catch(e){}
+  if(d.route&&d.route.coords&&d.route.coords.length>1){NAV.preview=true;RIDE.follow=false;try{proLayout();map.fitBounds(d.route.coords,{paddingTopLeft:[30,60],paddingBottomRight:[70,230]})}catch(e){}renderRideHead();hudUpdate();
    toast(`🧭 ${Math.round(d.route.distance/1000)} km · ${fmtDur(d.route.duration)}${d.route.man&&d.route.man.length?'':' (bez pokynov na odbočenie)'}`,4000);if(d.route.distance<400000&&(XS.radar||XS.limits))loadRoadData(d,true)}};
  if(RIDE.pos&&Date.now()-RIDE.pos.t<120000)return go(RIDE.pos.ll);
  if(!navigator.geolocation){toast('GPS nie je dostupné');return}toast('Čakám na GPS polohu…',3000);
  navigator.geolocation.getCurrentPosition(p=>go([p.coords.latitude,p.coords.longitude]),()=>toast('Polohu sa nepodarilo zistiť – povoľ polohu',5000),{enableHighAccuracy:true,timeout:20000})}
 function fmtDur(s){s=Math.round((s||0)/60);return s<60?s+' min':Math.floor(s/60)+' h '+String(s%60).padStart(2,'0')+' min'}
-function navClear(){const d=day();d.waypoints=[];d.route=null;d.navDest=null;NAV.arrived=false;hideMan();save();renderAll()}
+function navClear(){const d=day();d.waypoints=[];d.route=null;d.navDest=null;NAV.arrived=false;NAV.preview=false;NAV.cur=null;RIDE.follow=true;hideMan();save();renderAll()}
 async function navReroute(d,ll){if(NAV.busy||!d.navDest)return;NAV.busy=true;try{d.waypoints=[{lat:+ll[0].toFixed(6),lng:+ll[1].toFixed(6),name:'Moja poloha'},{lat:d.navDest.lat,lng:d.navDest.lng,name:d.navDest.name}];
  toast('↻ Prepočítavam trasu…',2000);if(VOICE.on)say('Prepočítavam trasu');await routeDay(d,true);NAV.said=new Set();if(d.route&&d.route.distance<400000&&(XS.radar||XS.limits))loadRoadData(d,true)}finally{NAV.busy=false;NAV.lastRR=Date.now()}}
 function routeCum(r){if(r._cum&&r._cum.length===r.coords.length)return r._cum;const c=[0];for(let i=1;i<r.coords.length;i++)c.push(c[i-1]+hav(r.coords[i-1],r.coords[i]));Object.defineProperty(r,'_cum',{value:c,enumerable:false,configurable:true});return c}
@@ -5705,19 +5722,19 @@ function routeProg(r,ll){const c=r.coords,cum=routeCum(r);const scan=(a,b)=>{let
  let s=NAV.last!=null&&NAV.lastR===r?scan(NAV.last-60,NAV.last+400):{d:1e9};if(s.d>0.06)s=scan(0,c.length);NAV.last=s.i;NAV.lastR=r;if(s.i<0)return null;return {i:s.i,off:s.d,km:cum[s.i]+s.t*(cum[s.i+1]-cum[s.i])}}
 function hideMan(){const e=$('#navMan');if(e)e.style.display='none';navTurnMark()}
 let L_turn=null;function navTurnMark(r,m,soon){if(!map)return;if(!r||!m){if(L_turn){L_turn.remove();L_turn=null}return}const ll=r.coords[Math.min(m.i,r.coords.length-1)];const html=`<div class="turnic${soon?' soon':''}">${MAN_AR[m.t]||'⬆'}</div>`;if(!L_turn)L_turn=L.marker(ll,{icon:L.divIcon({className:'',html,iconSize:[40,40],iconAnchor:[20,20]}),zIndexOffset:900}).addTo(map);else{L_turn.setLatLng(ll);if(L_turn._h!==html)L_turn.setIcon(L.divIcon({className:'',html,iconSize:[40,40],iconAnchor:[20,20]}))}L_turn._h=html}
-function navOnPos(d,ll,sp){const r=d.route;if(!r||!r.coords||r.coords.length<2||r.straight){hideMan();return}const pr=routeProg(r,ll);if(!pr){hideMan();return}const now=Date.now();
+function navOnPos(d,ll,sp){const r=d.route;if(!r||!r.coords||r.coords.length<2||r.straight){NAV.cur=null;NAV.prog=null;hideMan();return}const pr=routeProg(r,ll);if(!pr){NAV.cur=null;hideMan();return}const now=Date.now();NAV.prog=pr.km;
  if(d.navDest&&!NAV.arrived&&hav(ll,[d.navDest.lat,d.navDest.lng])<0.06){NAV.arrived=true;vib([300,100,300]);if(VOICE.on)say('Ste v cieli');timedXA('brd',`<div style="font-size:60px;line-height:1">🏁</div><div><div class="xt">Si v cieli</div><div class="small">${esc(d.navDest.name||'')}</div><button class="sm" style="margin-top:6px" onclick="xDismiss();navClear()">OK</button></div>`,30)}
- if(trip().quick&&d.navDest&&!NAV.arrived&&!NAV.busy){if(pr.off>0.08)NAV.offN++;else NAV.offN=0;if(NAV.offN>=4&&now-NAV.lastRR>15000){NAV.offN=0;navReroute(d,ll)}}
- const e=$('#navMan');if(!e)return;
- if(pr.off>0.15){if(trip().quick&&d.navDest){e.style.display='';e.innerHTML=`<div class="ar">↻</div><div><div class="nd">Mimo trasy</div><div class="nt">${NAV.busy?'Prepočítavam…':'Vráť sa na trasu alebo počkaj na prepočítanie'}</div></div>`}else hideMan();return}
- const cum=routeCum(r);const man=r.man||[];let m=null;for(const x of man){if(x.t>=1&&x.t<=3)continue;const km=cum[Math.min(x.i,cum.length-1)];if(km>pr.km+0.015){m={...x,km};break}}
- if(!m){hideMan();navTurnMark();return}const dist=m.km-pr.km;
+ if(trip().quick&&d.navDest&&!NAV.arrived&&!NAV.busy&&!NAV.preview){if(pr.off>0.08)NAV.offN++;else NAV.offN=0;if(NAV.offN>=4&&now-NAV.lastRR>15000){NAV.offN=0;navReroute(d,ll)}}
+ const e=$('#navMan');
+ if(pr.off>0.15){if(d.navDest){const t=NAV.busy?'Prepočítavam trasu…':'Pokračujte na zvýraznenú trasu';NAV.cur={svg:'<div style="font-size:50px;line-height:64px">↻</div>',d:'Mimo trasy',t,dist:null};if(e){e.style.display='';e.innerHTML=`<div class="ar">↻</div><div><div class="nd">Mimo trasy</div><div class="nt">${t}</div></div>`}}else{NAV.cur=null;hideMan()}return}
+ const cum=routeCum(r);const man=r.man||[];let m=null,street='';for(const x of man){const km=cum[Math.min(x.i,cum.length-1)];if(km<=pr.km+0.015){if(x.n)street=x.n;continue}if(x.t>=1&&x.t<=3)continue;m={...x,km};break}
+ if(!m){NAV.cur=null;hideMan();navTurnMark();return}const dist=m.km-pr.km;
  const k='m'+m.i;if(VOICE.on){if(dist<0.6&&dist>0.25&&!NAV.said.has(k+'a')){NAV.said.add(k+'a');say('O '+(Math.round(dist*10)*100)+' metrov '+(m.v||m.s))}if(dist<0.09&&!NAV.said.has(k+'b')){NAV.said.add(k+'b');say(m.s)}}
- const td=(XS.turnDist||300)/1000,soon=dist<=td;if(soon&&!NAV.said.has(k+'z')){NAV.said.add(k+'z');vib([250,120,250])}e.classList.toggle('soon',soon);navTurnMark(r,m,soon);
- e.style.display='';const html=`<div class="ar">${MAN_AR[m.t]||'⬆'}</div><div style="min-width:0"><div class="nd">${dTxt(dist)}</div><div class="nt">${esc(m.s||'')}</div></div>`;if(e._h!==html){e.innerHTML=html;e._h=html}}
-
+ const td=(XS.turnDist||300)/1000,soon=dist<=td;if(soon&&!NAV.said.has(k+'z')){NAV.said.add(k+'z');vib([250,120,250])}navTurnMark(r,m,soon);
+ NAV.cur={svg:manSvg(m.t),d:dTxt(dist),t:m.s||'',soon,dist,street};
+ if(e){e.classList.toggle('soon',soon);e.style.display='';const html=`<div class="ar">${manSvg(m.t)}</div><div style="min-width:0"><div class="nd">${dTxt(dist)}</div><div class="nt">${esc(m.s||'')}</div></div>`;if(e._h!==html){e.innerHTML=html;e._h=html}}}
 /* --- OSRM záloha: slovenské pokyny z typu manévru --- */
-function osrmMan(rt,coords){const out=[];let from=0;const legs=rt.legs||[];legs.forEach((lg,li)=>(lg.steps||[]).forEach(st=>{const m=st.maneuver||{};if(m.type==='depart')return;if(m.type==='arrive'&&li<legs.length-1)return;
+function osrmMan(rt,coords){const out=[];let from=0;const legs=rt.legs||[];legs.forEach((lg,li)=>(lg.steps||[]).forEach(st=>{const m=st.maneuver||{};if(m.type==='depart'){out.push({i:0,t:1,s:'',v:'',n:st.name||''});return}if(m.type==='arrive'&&li<legs.length-1)return;
   const loc=[m.location[1],m.location[0]];let bi=from,bd=1e9;for(let k=from;k<Math.min(coords.length,from+3000);k++){const dd=hav(coords[k],loc);if(dd<bd){bd=dd;bi=k}if(bd<0.002&&dd>0.5)break}from=bi;
   const md=m.modifier||'',sd=md.includes('right')?'vpravo':md.includes('left')?'vľavo':'';const nm=st.name?' na '+st.name:'';let s,t;
   const T={'uturn':[12,'Otočte sa'],'sharp right':[11,'Ostro vpravo'],'right':[10,'Odbočte vpravo'],'slight right':[9,'Mierne vpravo'],'straight':[8,'Pokračujte rovno'],'slight left':[16,'Mierne vľavo'],'left':[15,'Odbočte vľavo'],'sharp left':[14,'Ostro vľavo']};
@@ -5726,23 +5743,64 @@ function osrmMan(rt,coords){const out=[];let from=0;const legs=rt.legs||[];legs.
   else if(m.type==='off ramp'){t=sd==='vľavo'?21:20;s='Zíďte na výjazd'+(st.destinations?' – '+st.destinations:'')}else if(m.type==='on ramp'){t=sd==='vľavo'?19:18;s='Vojdite na nájazd'+nm}
   else if(m.type==='merge'){t=25;s='Zaraďte sa'+nm}else if(m.type==='new name'||m.type==='continue'){if(md==='straight'||!md)return;const x=T[md]||[8,'Pokračujte'];t=x[0];s=x[1]+nm}
   else{const x=T[md]||[8,'Pokračujte'];t=x[0];s=x[1]+nm}
-  out.push({i:bi,t,s,v:s})}));return out}
+  out.push({i:bi,t,s,v:s,n:st.name||''})}));return out}
 
-/* ================= ⛶ JAZDA NA CELÚ OBRAZOVKU ================= */
+/* ================= ⛶ PROFI NAVIGAČNÁ OBRAZOVKA ================= */
+const PRO={rot:false,rotA:0,me:null,line:[],lastZ:0,wired:false};
+function manSvg(t){const S=(p,extra)=>`<svg viewBox="0 0 48 48" width="64" height="64" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"${extra||''}>${p}</svg>`;
+ const st='<path d="M24 44V8M12 20L24 8l12 12"/>',rt='<path d="M14 44V28q0-10 10-10h14M30 10l8 8-8 8"/>',sr='<path d="M17 44V30L33 14M23 12h11v11"/>',shr='<path d="M14 6v22q0 6 6 10l16 6M26 44h10V34"/>',ut='<path d="M34 44V20q0-12-10-12T14 20v16M6 28l8 8 8-8"/>',rb='<circle cx="24" cy="18" r="9"/><path d="M24 44V27M33 18h9M38 13l5 5-5 5"/>';
+ const M=' style="transform:scaleX(-1)"';
+ if([4,5,6].includes(t))return '<div style="font-size:54px;line-height:64px">🏁</div>';if([28,29].includes(t))return '<div style="font-size:50px;line-height:64px">⛴</div>';
+ if([26,27].includes(t))return S(rb);if(t===10)return S(rt);if(t===15)return S(rt,M);if([2,9,18,20,23,37].includes(t))return S(sr);if([3,16,19,21,24,38].includes(t))return S(sr,M);
+ if(t===11)return S(shr);if(t===14)return S(shr,M);if(t===12)return S(ut,M);if(t===13)return S(ut);return S(st)}
+const meIconHtml=a=>`<div class="meic" style="transform:rotate(${Math.round(a)}deg)"><svg viewBox="0 0 40 40" width="46" height="46"><circle cx="20" cy="20" r="18" fill="rgba(62,166,255,.18)"/><path d="M20 5L31 33 20 27 9 33z" fill="#ff7a1a" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/></svg></div>`;
 function rideFull(on){if(on==null)on=!document.body.classList.contains('rfull');document.body.classList.toggle('rfull',on);
  let h=$('#hud');if(on&&!h){h=document.createElement('div');h.id='hud';document.body.appendChild(h)}
- if(h)h.innerHTML=on?`<div id="hMan" class="navman" style="display:none"></div>
-  <div class="hspd"><div><div id="hSpd" class="hv">–</div><div class="hl">km/h</div></div><div id="hLimBox" style="display:none"><div id="hLim" class="xsign sm"></div></div><div id="hLean" class="hl2"></div></div>
-  <div id="hRem" class="hrem" style="display:none"></div>
-  <div class="hbtns"><button onclick="rideFull(false)" title="Zavrieť celú obrazovku">✕</button><button onclick="rideFull(false);setTimeout(()=>{const q=$('#navQ');if(q){q.focus();q.scrollIntoView()}},150)" title="Hľadať cieľ">🔍</button><button onclick="hazDialog()" title="Nahlásiť">⚠️</button><button id="hFol" class="${RIDE.follow?'on':''}" onclick="RIDE.follow=!RIDE.follow;this.classList.toggle('on',RIDE.follow);updateRide()" title="Sledovať polohu">🎯</button><button id="hRec" class="${RIDE.rec?'rec':''}" onclick="toggleRec();this.classList.toggle('rec',RIDE.rec)" title="Nahrávať jazdu">⏺</button><button onclick="grpDialog()" title="Skupina">👥</button></div>`:'';
+ if(h)h.innerHTML=on?`<div id="hTop" class="htop" style="display:none"></div>
+  <div class="hright"><button id="hVoice" class="${VOICE.on?'on':''}" onclick="toggleVoice();this.classList.toggle('on',VOICE.on)" title="Hlas">🔊</button><button onclick="grpDialog()" title="Skupina">👥</button><button id="hRec" class="${RIDE.rec?'rec':''}" onclick="toggleRec();this.classList.toggle('rec',RIDE.rec)" title="Nahrávať jazdu">⏺</button><button onclick="xSettings()" title="Nastavenia">⚙️</button><button onclick="rideFull(false)" title="Klasické zobrazenie">▭</button></div>
+  <button id="hRecenter" class="hrecenter" style="display:none" onclick="hudFollow(true)">➤ Pokračovať</button>
+  <div class="hspd"><div class="hsc"><b id="hSpd">–</b><span>km/h</span></div><div id="hLimBox" style="display:none"><div id="hLim" class="xsign sm"></div></div><div id="hLean" class="hl2"></div></div>
+  <div id="hStreet" class="hstreet" style="display:none"></div>
+  <button class="hhaz" onclick="hazDialog()" title="Nahlásiť nebezpečenstvo">⚠️</button>
+  <div class="hsheet"><button class="hsb" onclick="hudSearch(true)" title="Hľadať cieľ">🔍</button><div class="hmid" id="hMid"></div><button class="hsb" onclick="navOpts()" title="Možnosti trasy">⋯</button><div class="hattr">© OpenStreetMap, Esri</div></div>
+  <div id="hSearch" class="hsearch" style="display:none"><div class="navbar"><button onclick="hudSearch(false)">◀</button><input id="navQ2" placeholder="Kam ideš? Adresa, mesto, miesto…" onkeydown="if(event.key==='Enter')navSearch('navQ2','navRes2')"><button class="primary" onclick="navSearch('navQ2','navRes2')">Hľadať</button></div><div id="navRes2"></div></div>`:'';
  try{if(on){const el=document.documentElement;if(!document.fullscreenElement&&el.requestFullscreen)el.requestFullscreen({navigationUI:'hide'}).catch(()=>{})}else if(document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen().catch(()=>{})}catch(e){}
- setTimeout(()=>{if(map){map.invalidateSize();if(RIDE.pos&&RIDE.follow)map.setView(RIDE.pos.ll,on?Math.max(map.getZoom(),15):map.getZoom())}hudUpdate()},250);if(!on&&S.view==='ride')renderRideHead()}
-function hudUpdate(){if(!document.body.classList.contains('rfull'))return;const g=id=>$(id);
+ if(!PRO.wired&&map){PRO.wired=true;map.on('dragstart',()=>{if(document.body.classList.contains('rfull')&&RIDE.follow)hudFollow(false)})}
+ if(on){if(!NAV.preview)RIDE.follow=true}else{if(PRO.me){PRO.me.remove();PRO.me=null}if(RIDE.me)RIDE.me.setStyle({opacity:1,fillOpacity:1})}
+ proLayout();setTimeout(()=>{drawExt();hudUpdate();proCam(true)},60);if(!on&&S.view==='ride')renderRideHead()}
+function hudFollow(f){RIDE.follow=f;if(f)NAV.preview=false;proLayout();hudUpdate();proCam(true)}
+function proLayout(){const m=$('#map');if(!m||!map)return;const full=document.body.classList.contains('rfull');const rot=full&&RIDE.follow&&!NAV.preview;const c=map.getCenter();
+ if(rot){const W=innerWidth,H=innerHeight,ay=H*0.70,S2=Math.ceil(2*Math.hypot(W/2,Math.max(ay,H-ay)))+40;[['position','absolute'],['width',S2+'px'],['height',S2+'px'],['left',(W/2-S2/2)+'px'],['top',(ay-S2/2)+'px'],['min-height','0']].forEach(([k,v])=>m.style.setProperty(k,v,'important'));m.classList.add('rot')}
+ else{['position','width','height','left','top','min-height','transform'].forEach(k=>m.style.removeProperty(k));m.classList.remove('rot');PRO.rotA=0;m.style.setProperty('--rh','0deg')}
+ if(PRO.rot!==rot||true){PRO.rot=rot;map.invalidateSize({pan:false});map.setView(c,map.getZoom(),{animate:false})}}
+window.addEventListener('resize',()=>{if(document.body.classList.contains('rfull'))proLayout()});
+function proCam(now){if(!document.body.classList.contains('rfull')||!RIDE.pos||!map)return;const ll=RIDE.pos.ll,hd=XR.head;const m=$('#map');
+ if(RIDE.me)RIDE.me.setStyle({opacity:0,fillOpacity:0});
+ let mapRot=0;if(PRO.rot&&XS.headUp!==false&&hd!=null){let diff=((-hd-PRO.rotA)%360+540)%360-180;PRO.rotA+=diff;mapRot=PRO.rotA;m.style.transform=`rotate(${PRO.rotA}deg)`;m.style.setProperty('--rh',(-PRO.rotA)+'deg')}else if(PRO.rot){m.style.transform='';PRO.rotA=0}
+ const html=meIconHtml(hd!=null?hd:0);if(!PRO.me)PRO.me=L.marker(ll,{icon:L.divIcon({className:'',html,iconSize:[46,46],iconAnchor:[23,23]}),zIndexOffset:2000,interactive:false}).addTo(map);else{PRO.me.setLatLng(ll);if(PRO.me._h!==html)PRO.me.setIcon(L.divIcon({className:'',html,iconSize:[46,46],iconAnchor:[23,23]}))}PRO.me._h=html;
+ if(RIDE.follow&&!NAV.preview){const sp=(RIDE.pos.spd||0)*3.6;let z=sp<35?17:sp<70?16:sp<105?15:14;const cur=NAV.cur;if(cur&&cur.dist!=null&&cur.dist<0.4)z=Math.max(z,17);if(Math.abs(z-map.getZoom())<1&&Date.now()-PRO.lastZ<8000)z=map.getZoom();else PRO.lastZ=Date.now();map.setView(ll,z,{animate:!now,duration:0.9})}}
+function hudSearch(on){const p=$('#hSearch');if(!p)return;p.style.display=on?'':'none';if(on)setTimeout(()=>{const q=$('#navQ2');if(q)q.focus()},100)}
+function navOpts(){const t=trip(),d=day();xModal(`<h4>🧭 Možnosti trasy</h4><div class="btnrow"><button class="${t.routeStyle!=='curvy'&&!t.avoidHighways?'primary':''}" onclick="xModalClose();navStyle('fast')">⚡ Najrýchlejšie</button><button class="${t.routeStyle!=='curvy'&&t.avoidHighways?'primary':''}" onclick="xModalClose();navStyle('nohw')">🛣️ Bez diaľnic</button><button class="${t.routeStyle==='curvy'?'primary':''}" onclick="xModalClose();navStyle('curvy')">🌀 Kľukato</button></div>
+ <label class="chk"><input type="checkbox" ${XS.headUp!==false?'checked':''} onchange="xsSet('headUp',this.checked);proCam(true)"> 🧭 Mapa sa otáča v smere jazdy</label>
+ <div class="btnrow">${d&&d.navDest?`<button onclick="xModalClose();navClear()">✕ Zrušiť cieľ</button>`:''}<button onclick="xModalClose();sharePos()">📤 Poslať polohu</button><button onclick="xModalClose();sosOpen()">🆘 Pomoc</button></div>
+ <div class="btnrow"><button class="danger" onclick="xModalClose();rideEnd(day().id)">⏹ Ukončiť jazdu</button><button onclick="xModalClose()">Zavrieť</button></div>`)}
+function navStart(){NAV.preview=false;hudFollow(true);if(VOICE.on)say('Navigácia spustená');toast('🧭 Navigácia spustená',2000)}
+function hudUpdate(){if(!document.body.classList.contains('rfull'))return;const g=id=>$(id);const d=day();
  const sp=g('#rpSpd'),hs=g('#hSpd');if(sp&&hs)hs.textContent=sp.textContent;
  const lb=g('#rpLimBox'),hl=g('#hLimBox');if(lb&&hl){hl.style.display=lb.style.display;g('#hLim').textContent=g('#rpLim').textContent}
  const ln=g('#rpLeanBox'),hn=g('#hLean');if(ln&&hn)hn.textContent=ln.style.display==='none'?'':g('#rpLean').textContent;
- const rm=g('#rpRem'),hr=g('#hRem');if(rm&&hr){let t='';if(day()&&day().route&&rm.firstChild){const km=(rm.firstChild.textContent||'').trim(),tm=(rm.textContent.match(/\d{1,2}:\d{2}/)||[''])[0];t=km&&km!=='–'?km+(tm?' · 🏁 '+tm:''):''}hr.style.display=t&&t!=='–'?'':'none';hr.textContent=t}
- const nm=g('#navMan'),hm=g('#hMan');if(nm&&hm){hm.style.display=nm.style.display;hm.className=nm.className;if(hm.innerHTML!==nm.innerHTML)hm.innerHTML=nm.innerHTML}}
+ const top=g('#hTop'),c=NAV.cur;if(top){if(c&&!NAV.preview){top.style.display='';top.classList.toggle('soon',!!c.soon);const html=`<div class="ar">${c.svg}</div><div style="min-width:0"><div class="nd">${esc(c.d)}</div><div class="nt">${esc(c.t)}</div></div>`;if(top._h!==html){top.innerHTML=html;top._h=html}}else top.style.display='none'}
+ const stv=g('#hStreet');if(stv){const n=c&&c.street;stv.style.display=n&&!NAV.preview?'':'none';stv.textContent=n||''}
+ const rc=g('#hRecenter');if(rc)rc.style.display=!RIDE.follow||NAV.preview?'':'none';if(rc&&NAV.preview)rc.style.display='none';
+ const mid=g('#hMid');if(mid){let html;const r=d&&d.route;
+  if(d&&d.navDest&&r&&r.coords&&r.coords.length>1){const tot=r.distance/1000,done=NAV.prog!=null?NAV.prog:0,rem=Math.max(0,tot-done),sec=r.duration*(tot?rem/tot:0);
+   const info=`${fmtDur(sec)} • ${rem<10?rem.toFixed(1).replace('.',','):Math.round(rem)} km`;
+   html=NAV.preview?`<div class="hdst">🏁 ${esc(d.navDest.name||'Cieľ')}</div><div class="hinf">${info}${r.man&&r.man.length?'':' · bez pokynov'}</div><button class="hgo" onclick="navStart()">▶ Spustiť navigáciu</button>`
+    :`<div class="heta">${new Date(Date.now()+sec*1000).toLocaleTimeString('sk-SK',{hour:'2-digit',minute:'2-digit'})}</div><div class="hinf">${info}</div>`}
+  else if(NAV.busy)html='<div class="hinf">Počítam trasu…</div>';
+  else html=`<div class="hwhere" onclick="hudSearch(true)">🔎 Kam ideš?</div><div class="hinf">${trip().quick?'Voľná jazda – radary a limity sú zapnuté':'Jazda'}</div>`;
+  if(mid._h!==html){mid.innerHTML=html;mid._h=html}}
+ proCam()}
 
 /* ================= Štart ================= */
 (async function init(){
