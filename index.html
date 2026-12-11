@@ -5771,7 +5771,7 @@ function rideFull(on){if(on==null)on=!document.body.classList.contains('rfull');
 function hudFollow(f){RIDE.follow=f;if(f)NAV.preview=false;proLayout();hudUpdate();proCam(true)}
 function proLayout(){const m=$('#map');if(!m||!map)return;const full=document.body.classList.contains('rfull');const rot=full&&RIDE.follow&&!NAV.preview;const c=map.getCenter();
  if(rot){const W=innerWidth,H=innerHeight,ay=H*0.70,S2=Math.ceil(2*Math.hypot(W/2,Math.max(ay,H-ay)))+40;[['position','absolute'],['width',S2+'px'],['height',S2+'px'],['left',(W/2-S2/2)+'px'],['top',(ay-S2/2)+'px'],['min-height','0']].forEach(([k,v])=>m.style.setProperty(k,v,'important'));m.classList.add('rot')}
- else{['position','width','height','left','top','min-height','transform'].forEach(k=>m.style.removeProperty(k));m.classList.remove('rot');PRO.rotA=0;m.style.setProperty('--rh','0deg')}
+ else{['position','width','height','left','top','min-height','transform'].forEach(k=>m.style.removeProperty(k));m.style.position='relative';m.classList.remove('rot');PRO.rotA=0;m.style.setProperty('--rh','0deg')}
  if(PRO.rot!==rot||true){PRO.rot=rot;map.invalidateSize({pan:false});map.setView(c,map.getZoom(),{animate:false})}}
 window.addEventListener('resize',()=>{if(document.body.classList.contains('rfull'))proLayout()});
 function proCam(now){if(!document.body.classList.contains('rfull')||!RIDE.pos||!map)return;const ll=RIDE.pos.ll,hd=XR.head;const m=$('#map');
