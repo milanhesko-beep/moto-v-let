@@ -3875,6 +3875,27 @@ body.rfull .layout{display:block}body.rfull main{padding:0}
 body.rfull #mapWrap{position:fixed;inset:0;z-index:1500;margin:0}
 body.rfull #map{height:100vh!important;height:100dvh!important;border-radius:0;border:0;min-height:0}
 body.rfull .leaflet-top{top:calc(env(safe-area-inset-top) + 96px)}body.rfull .leaflet-top.leaflet-right{right:62px}
+#hdash{display:none}body.rfull #hdash{display:flex}
+#hdash{position:fixed;left:8px;right:8px;z-index:1999;gap:6px;color:#fff}
+#hdash .dt{flex:1;min-width:0;background:rgba(17,17,17,.92);border-radius:14px;padding:6px 8px;display:flex;align-items:center;gap:8px;box-shadow:0 3px 10px rgba(0,0,0,.35)}
+#hdash .dt b{display:block;font:800 22px/1.1 system-ui,sans-serif;white-space:nowrap}#hdash .dt b small{font-size:13px;color:#cbd5e1}#hdash .dt span{display:block;font-size:12px;color:#cbd5e1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#hdash .dic{font-size:26px;flex:none}#hdash .dmut{font-size:26px;color:#6b7280;flex:none}#hdash .dred{color:#ff4d4d}#hdash .dorg{color:#ff9f1a}#hdash .dyel{color:#facc15}
+#hdash .dcurve{flex:1.6}#hdash .dcurve svg{flex:none;width:44px;height:44px}#hdash .dcurve.near{outline:3px solid #ff4d4d}
+.advs{flex:none;width:44px;height:44px;border-radius:8px;background:#1d4ed8;border:3px solid #fff;color:#fff;font:800 20px/38px system-ui;text-align:center;box-sizing:border-box;margin-left:auto}.advs.big{width:84px;height:84px;font-size:38px;line-height:76px;border-width:5px}
+.xal.curve{border-color:#ff9f1a}.xal.curve svg{width:80px;height:80px}
+@media (orientation:landscape){
+ body.rfull.dash #mapWrap{right:40%}
+ body.rfull.dash #hdash{left:auto;right:0;bottom:0;width:40%;display:grid;grid-template-columns:1fr 1fr;align-content:start;background:#0b0d10;padding:8px;box-sizing:border-box;gap:6px;overflow:hidden;border-left:2px solid #222}
+ body.rfull.dash #hdash .dt{flex:none;padding:6px 8px}body.rfull.dash #hdash .dcurve{grid-column:1/-1;padding:8px 12px}body.rfull.dash #hdash .dt b{font-size:24px}body.rfull.dash #hdash .dcurve b{font-size:32px}body.rfull.dash #hdash .dt span{font-size:12px}body.rfull.dash #hdash .dic{font-size:26px}
+ body.rfull.dash #hdash svg{width:40px;height:40px}body.rfull.dash #hdash .dcurve svg{width:60px;height:60px}body.rfull.dash #hdash .advs{width:58px;height:58px;font-size:26px;line-height:52px}
+ body.rfull.dash .htop{left:auto;width:40%;padding:10px 12px;gap:10px}body.rfull.dash .htop .nd{font-size:30px}body.rfull.dash .htop .nt{font-size:16px}body.rfull.dash .htop .ar svg{width:52px;height:52px}
+ body.rfull.dash .hsheet{right:40%;padding:6px 10px;border-radius:16px 16px 0 0}body.rfull.dash .heta{font-size:22px}body.rfull.dash .hinf{font-size:13px}body.rfull.dash .hsb{width:44px;height:44px}
+ body.rfull.dash .hright{right:calc(40% + 8px);top:8px!important;gap:6px;flex-direction:row}body.rfull.dash .hright button{width:44px;height:44px;font-size:18px}
+ body.rfull.dash .hhaz{right:calc(40% + 10px);bottom:calc(env(safe-area-inset-bottom) + 76px);width:60px;height:60px;font-size:28px}
+ body.rfull.dash .hspd{bottom:calc(env(safe-area-inset-bottom) + 76px);flex-direction:row}body.rfull.dash .hsc{width:72px;height:72px}
+ body.rfull.dash .hstreet{left:30%;bottom:calc(env(safe-area-inset-bottom) + 80px);font-size:15px;padding:7px 14px}
+ body.rfull.dash .hrecenter,body.rfull.dash .xal{left:30%}body.rfull.dash .xal{bottom:calc(env(safe-area-inset-bottom) + 150px)}
+ body.rfull.dash .leaflet-top{top:8px}body.rfull.dash .leaflet-top.leaflet-right{right:60px}}
 #hud{display:none}body.rfull #hud{display:block}body.rfull #mapWrap{overflow:hidden;background:#e8e6e1}
 #map.rot{transition:transform .7s linear;border-radius:0}#map.rot .leaflet-control-container{display:none}
 #map.rot .leaflet-marker-icon>div:not(.meic){transform:rotate(var(--rh,0deg))}
@@ -4150,7 +4171,7 @@ const toC=rt=>rt.geometry.coordinates.map(c=>[+c[1].toFixed(5),+c[0].toFixed(5)]
 function decPoly6(str){const c=[];let i=0,la=0,lg=0;const d=()=>{let r=0,sh=0,b;do{b=str.charCodeAt(i++)-63;r|=(b&0x1f)<<sh;sh+=5}while(b>=0x20);return r&1?~(r>>1):r>>1};while(i<str.length){la+=d();lg+=d();c.push([lg/1e6,la/1e6])}return c}
 let VAL_DOWN=0;
 async function valhalla(pts,alts){const t=trip();const o={locations:pts.map((p,i)=>{const L={lat:+p[0],lon:+p[1],type:i===0||i===pts.length-1?'break':'through'};if(p[2])L.search_filter={min_road_class:p[2]===2?'secondary':'tertiary',exclude_ramp:true};return L}),costing:'motorcycle',units:'kilometers',directions_type:'instructions',language:'sk-SK',
-  costing_options:{motorcycle:{use_highways:t.avoidHighways?0:1,use_tolls:t.avoidHighways?0.3:0.6}}};if(alts&&pts.length===2)o.alternates=2;
+  costing_options:{motorcycle:rpOpts(t)}};if(t.rp&&t.rp.shortest)o.costing_options.motorcycle.shortest=true;if(alts&&pts.length===2)o.alternates=2;
  const ctl=new AbortController();const tm=setTimeout(()=>ctl.abort(),25000);
  try{const r=await fetch('https://valhalla1.openstreetmap.de/route?json='+encodeURIComponent(JSON.stringify(o)),{signal:ctl.signal});let j=await r.json();if(!j.trip&&/lang|locale/i.test(j.error||'')){delete o.language;j=await (await fetch('https://valhalla1.openstreetmap.de/route?json='+encodeURIComponent(JSON.stringify(o)),{signal:ctl.signal})).json()}if(!j.trip)throw new Error(j.error||'Valhalla '+r.status);
   const conv=tr=>{let coords=[];const man=[];tr.legs.forEach((l,k)=>{const c=decPoly6(l.shape);const off=k?coords.length-1:0;(l.maneuvers||[]).forEach(m=>{if(k<tr.legs.length-1&&m.type>=4&&m.type<=6)return;man.push({i:m.begin_shape_index+off,t:m.type,s:m.instruction||'',v:m.verbal_pre_transition_instruction||m.instruction||'',n:(m.street_names||[]).join(' / ')})});coords=coords.concat(k?c.slice(1):c)});return {geometry:{coordinates:coords},distance:tr.summary.length*1000,duration:tr.summary.time,man}};
@@ -4498,8 +4519,9 @@ function stopGPS(){garFlush();if(RIDE.watch!=null)navigator.geolocation.clearWat
 function toggleRec(){RIDE.rec=!RIDE.rec;if(RIDE.rec&&RIDE.watch==null)startGPS();save();renderRideHead();toast(RIDE.rec?'⏺ Nahrávam jazdu':'⏸ Nahrávanie pozastavené')}
 function onPos(p){const d=day();if(!d)return;const ll=[p.coords.latitude,p.coords.longitude];RIDE.pos={ll,spd:p.coords.speed,acc:p.coords.accuracy,t:p.timestamp||Date.now()};
  if(RIDE.rec&&(p.coords.accuracy||0)<60){d.track=d.track||[];const last=d.track[d.track.length-1];if(!last||hav(last,ll)>0.015){d.track.push([+ll[0].toFixed(6),+ll[1].toFixed(6),Math.round(RIDE.pos.t/1000),p.coords.speed!=null?+(p.coords.speed*3.6).toFixed(1):null]);if(Date.now()-RIDE.lastSave>15000){save();RIDE.lastSave=Date.now()}}}
- try{extOnPos(d,ll,p)}catch(e){console.warn('ext',e)}
  try{navOnPos(d,ll)}catch(e){console.warn('nav',e)}
+ try{dashCalc(d,ll)}catch(e){console.warn('dash',e)}
+ try{extOnPos(d,ll,p)}catch(e){console.warn('ext',e)}
  try{hudUpdate()}catch(e){}
  updateRide()}
 function navInfo(d,ll){const rs=routeSample(d);if(rs.R.length<2)return null;let bi=0,bd=1e9;for(let k=0;k<rs.R.length;k++){const dd=hav(rs.R[k],ll);if(dd<bd){bd=dd;bi=k}}
@@ -5146,6 +5168,7 @@ function renderOverview(){
   <div><label>Štýl trás</label><select onchange="setTrip('routeStyle',this.value)"><option value="fast" ${t.routeStyle!=='curvy'?'selected':''}>⚡ Najrýchlejšia</option><option value="curvy" ${t.routeStyle==='curvy'?'selected':''}>🌀 Kľukatá (moto)</option></select></div>
   <div><label>Max. zachádzka kvôli zákrutám</label><select onchange="setTrip('maxDetour',this.value,1)">${[[1.2,'+20 %'],[1.4,'+40 %'],[1.7,'+70 %'],[2.2,'+120 %']].map(([v,l])=>`<option value="${v}" ${(t.maxDetour||1.4)==v?'selected':''}>${l}</option>`).join('')}</select></div>
   <div><label style="display:flex;gap:6px;align-items:center;margin-top:30px;color:var(--text)"><input type="checkbox" ${t.avoidHighways?'checked':''} onchange="setTrip('avoidHighways',this.checked)"> Vyhýbať sa diaľniciam</label></div>
+  <div style="grid-column:1/-1">${rpHtml(t,false)}</div>
   <div style="grid-column:1/-1"><button class="sm" onclick="rerouteAll()">🔄 Prepočítať trasy všetkých dní podľa nastavení</button></div>
  </div></div>
  <div class="card"><label style="margin-top:0">Poznámky k výletu</label><textarea style="min-height:100px" oninput="trip().notes=this.value;save()">${esc(t.notes)}</textarea></div>`;
@@ -5342,7 +5365,7 @@ function xDismiss(){XA.timed=null;showXA('','')}
 const dTxt=km=>km<1?Math.max(0,Math.round(km*1000/10)*10)+' m':km.toFixed(1).replace('.',',')+' km';
 
 /* ---------- spracovanie každej GPS polohy ---------- */
-function extOnPos(d,ll,p){const now=Date.now();const spd=p.coords.speed!=null&&p.coords.speed>=0?p.coords.speed:null;
+function extOnPos(d,ll,p){const now=Date.now();XR.alt=p.coords.altitude;const spd=p.coords.speed!=null&&p.coords.speed>=0?p.coords.speed:null;
  let hd=(p.coords.heading!=null&&!isNaN(p.coords.heading)&&(spd||0)>1.5)?p.coords.heading:null;
  if(!XR.prev){XR.prev=ll;XR.prevT=now}else if(hav(XR.prev,ll)>0.012){const b=brg(XR.prev,ll);if(hd==null)hd=b;
   if(!XM.gyro&&XR.prevH!=null&&(spd||0)>3){const dt=(now-XR.prevT)/1000;if(dt>0&&dt<10){const dh=((b-XR.prevH+540)%360)-180;const w=-dh*Math.PI/180/dt;let th=Math.atan(spd*w/9.81)*180/Math.PI;if(XS.leanFlip)th=-th;XM.lean=th;if(Math.abs(th)>Math.abs(XM.maxSince))XM.maxSince=th}}
@@ -5373,6 +5396,8 @@ function extOnPos(d,ll,p){const now=Date.now();const spd=p.coords.speed!=null&&p
    if(dk<dist){dist=dk;hz=h}}
   if(hz){const T=HAZ[hz.type]||HAZ.other;if(!XR.said.has('h'+hz.id)){XR.said.add('h'+hz.id);vib([200,100,200,100,200]);if(VOICE.on)say('Pozor, '+T[1])}
    alert=['haz',`<div style="font-size:60px;line-height:1">${T[0]}</div><div><div class="xt">${esc(T[1])}</div><div class="xd">${dTxt(Math.max(0,dist))}</div><div class="small muted">nahlásil ${esc(hz.name||'?')} · ${ago(tsMs(hz.created))}</div><div class="btnrow" style="margin-top:6px"><button class="sm" onclick="hazVote('${esc(hz.id)}',1)">👍 Je tam</button><button class="sm" onclick="hazVote('${esc(hz.id)}',0)">👋 Už nie</button></div></div>`]}}
+ if(!alert&&XS.curveWarn!==false&&NAV.curve&&NAV.curve.dist<=0.25&&(NAV.curve.v<=60||NAV.curve.hair)&&(sp==null||sp>NAV.curve.v-5||NAV.curve.hair)){const c=NAV.curve;const k='cv'+Math.round((NAV.prog+c.dist)*100);if(!XR.said.has(k)){XR.said.add(k);vib([150,80,150]);if(VOICE.on)say((c.hair?'Vracák ':'Ostrá zákruta ')+(c.dir==='R'?'vpravo':'vľavo'))}
+  alert=['curve',`${curveSvg(c.dir,c.ang)}<div><div class="xt">${c.hair?'Vracák':'Ostrá zákruta'} ${c.dir==='R'?'vpravo':'vľavo'}</div><div class="xd">${dTxt(c.dist)}</div><div class="small">odporúčaná rýchlosť</div></div><div class="advs big">${c.v}</div>`]}
  // hranice
  if(d.ccs&&d.ccs.sig===routeSig(d)&&cur!=null)d.ccs.list.forEach((c,i)=>{if(i>0&&cur>=c.km-0.4&&cur<c.km+3&&!XR.said.has('b'+i)){XR.said.add('b'+i);const I=CCINFO[c.cc]||{};vib([200,100,200]);timedXA('brd',`<div style="font-size:64px;line-height:1">${flag(c.cc)}</div><div style="max-width:520px"><div class="xt">Vstupuješ: ${esc(I.n||c.cc.toUpperCase())}</div><div class="small" style="margin-top:4px">${esc((I.v||'').split('.')[0])}</div><button class="sm" style="margin-top:6px" onclick="xDismiss()">OK</button></div>`,20)}});
  grpTick(d,ll,sp,cur);
@@ -5402,6 +5427,7 @@ function xSettings(){xModal(`<h4>⚙️ Upozornenia počas jazdy</h4>
  <label class="chk"><input type="checkbox" ${XS.radar?'checked':''} onchange="xsSet('radar',this.checked)"> 📸 Radary a úsekové merania (veľká výstraha na displeji)</label>
  <label>Upozorniť vopred</label><select onchange="xsSet('radarDist',+this.value)">${[400,600,800,1000,1500].map(v=>`<option value="${v}" ${XS.radarDist==v?'selected':''}>${v} m</option>`).join('')}</select>
  <label class="chk"><input type="checkbox" ${XS.limits?'checked':''} onchange="xsSet('limits',this.checked)"> 🚦 Rýchlostný limit na displeji (rýchlosť sčervenie pri prekročení)</label>
+ <label class="chk"><input type="checkbox" ${XS.curveWarn!==false?'checked':''} onchange="xsSet('curveWarn',this.checked)"> 〰 Upozorniť na ostré zákruty a vracáky (s odporúčanou rýchlosťou)</label>
  <label class="chk"><input type="checkbox" ${XS.haz?'checked':''} onchange="xsSet('haz',this.checked)"> ⚠️ Hlásenia motorkárov (olej, štrk, polícia…)</label>
  <label class="chk"><input type="checkbox" ${XS.vib?'checked':''} onchange="xsSet('vib',this.checked)"> 📳 Vibrovať pri výstrahe (Android)</label>
  <label>👥 Výstraha pri zaostaní člena skupiny o viac ako</label><select onchange="xsSet('lagKm',+this.value)">${[3,5,8,10,15,20,30].map(v=>`<option value="${v}" ${XS.lagKm==v?'selected':''}>${v} km</option>`).join('')}</select>
@@ -5754,10 +5780,11 @@ function manSvg(t){const S=(p,extra)=>`<svg viewBox="0 0 48 48" width="64" heigh
  if([26,27].includes(t))return S(rb);if(t===10)return S(rt);if(t===15)return S(rt,M);if([2,9,18,20,23,37].includes(t))return S(sr);if([3,16,19,21,24,38].includes(t))return S(sr,M);
  if(t===11)return S(shr);if(t===14)return S(shr,M);if(t===12)return S(ut,M);if(t===13)return S(ut);return S(st)}
 const meIconHtml=a=>`<div class="meic" style="transform:rotate(${Math.round(a)}deg)"><svg viewBox="0 0 40 40" width="46" height="46"><circle cx="20" cy="20" r="18" fill="rgba(62,166,255,.18)"/><path d="M20 5L31 33 20 27 9 33z" fill="#ff7a1a" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/></svg></div>`;
-function rideFull(on){if(on==null)on=!document.body.classList.contains('rfull');document.body.classList.toggle('rfull',on);
+function rideFull(on){if(on==null)on=!document.body.classList.contains('rfull');document.body.classList.toggle('rfull',on);document.body.classList.toggle('dash',on&&XS.dash!==false);
  let h=$('#hud');if(on&&!h){h=document.createElement('div');h.id='hud';document.body.appendChild(h)}
  if(h)h.innerHTML=on?`<div id="hTop" class="htop" style="display:none"></div>
-  <div class="hright"><button id="hVoice" class="${VOICE.on?'on':''}" onclick="toggleVoice();this.classList.toggle('on',VOICE.on)" title="Hlas">🔊</button><button onclick="grpDialog()" title="Skupina">👥</button><button id="hRec" class="${RIDE.rec?'rec':''}" onclick="toggleRec();this.classList.toggle('rec',RIDE.rec)" title="Nahrávať jazdu">⏺</button><button onclick="xSettings()" title="Nastavenia">⚙️</button><button onclick="rideFull(false)" title="Klasické zobrazenie">▭</button></div>
+  <div class="hright"><button id="hVoice" class="${VOICE.on?'on':''}" onclick="toggleVoice();this.classList.toggle('on',VOICE.on)" title="Hlas">🔊</button><button onclick="grpDialog()" title="Skupina">👥</button><button id="hRec" class="${RIDE.rec?'rec':''}" onclick="toggleRec();this.classList.toggle('rec',RIDE.rec)" title="Nahrávať jazdu">⏺</button><button onclick="dashToggle()" title="Moto panel (zákruty, výška, vietor)">📊</button><button onclick="xSettings()" title="Nastavenia">⚙️</button><button onclick="rideFull(false)" title="Klasické zobrazenie">▭</button></div>
+  <div id="hdash"></div>
   <button id="hRecenter" class="hrecenter" style="display:none" onclick="hudFollow(true)">➤ Pokračovať</button>
   <div class="hspd"><div class="hsc"><b id="hSpd">–</b><span>km/h</span></div><div id="hLimBox" style="display:none"><div id="hLim" class="xsign sm"></div></div><div id="hLean" class="hl2"></div></div>
   <div id="hStreet" class="hstreet" style="display:none"></div>
@@ -5770,10 +5797,10 @@ function rideFull(on){if(on==null)on=!document.body.classList.contains('rfull');
  proLayout();setTimeout(()=>{drawExt();hudUpdate();proCam(true)},60);if(!on&&S.view==='ride')renderRideHead()}
 function hudFollow(f){RIDE.follow=f;if(f)NAV.preview=false;proLayout();hudUpdate();proCam(true)}
 function proLayout(){const m=$('#map');if(!m||!map)return;const full=document.body.classList.contains('rfull');const rot=full&&RIDE.follow&&!NAV.preview;const c=map.getCenter();
- if(rot){const W=innerWidth,H=innerHeight,ay=H*0.70,S2=Math.ceil(2*Math.hypot(W/2,Math.max(ay,H-ay)))+40;[['position','absolute'],['width',S2+'px'],['height',S2+'px'],['left',(W/2-S2/2)+'px'],['top',(ay-S2/2)+'px'],['min-height','0']].forEach(([k,v])=>m.style.setProperty(k,v,'important'));m.classList.add('rot')}
+ if(rot){const wr=$('#mapWrap').getBoundingClientRect(),W=wr.width||innerWidth,H=wr.height||innerHeight,ay=H*0.70,S2=Math.ceil(2*Math.hypot(W/2,Math.max(ay,H-ay)))+40;[['position','absolute'],['width',S2+'px'],['height',S2+'px'],['left',(W/2-S2/2)+'px'],['top',(ay-S2/2)+'px'],['min-height','0']].forEach(([k,v])=>m.style.setProperty(k,v,'important'));m.classList.add('rot')}
  else{['position','width','height','left','top','min-height','transform'].forEach(k=>m.style.removeProperty(k));m.style.position='relative';m.classList.remove('rot');PRO.rotA=0;m.style.setProperty('--rh','0deg')}
  if(PRO.rot!==rot||true){PRO.rot=rot;map.invalidateSize({pan:false});map.setView(c,map.getZoom(),{animate:false})}}
-window.addEventListener('resize',()=>{if(document.body.classList.contains('rfull'))proLayout()});
+window.addEventListener('resize',()=>{if(document.body.classList.contains('rfull')){setTimeout(()=>{proLayout();hudUpdate()},150)}});
 function proCam(now){if(!document.body.classList.contains('rfull')||!RIDE.pos||!map)return;const ll=RIDE.pos.ll,hd=XR.head;const m=$('#map');
  if(RIDE.me)RIDE.me.setStyle({opacity:0,fillOpacity:0});
  let mapRot=0;if(PRO.rot&&XS.headUp!==false&&hd!=null){let diff=((-hd-PRO.rotA)%360+540)%360-180;PRO.rotA+=diff;mapRot=PRO.rotA;m.style.transform=`rotate(${PRO.rotA}deg)`;m.style.setProperty('--rh',(-PRO.rotA)+'deg')}else if(PRO.rot){m.style.transform='';PRO.rotA=0}
@@ -5781,7 +5808,7 @@ function proCam(now){if(!document.body.classList.contains('rfull')||!RIDE.pos||!
  if(RIDE.follow&&!NAV.preview){const sp=(RIDE.pos.spd||0)*3.6;let z=sp<35?17:sp<70?16:sp<105?15:14;const cur=NAV.cur;if(cur&&cur.dist!=null&&cur.dist<0.4)z=Math.max(z,17);if(Math.abs(z-map.getZoom())<1&&Date.now()-PRO.lastZ<8000)z=map.getZoom();else PRO.lastZ=Date.now();map.setView(ll,z,{animate:!now,duration:0.9})}}
 function hudSearch(on){const p=$('#hSearch');if(!p)return;p.style.display=on?'':'none';if(on)setTimeout(()=>{const q=$('#navQ2');if(q)q.focus()},100)}
 function navOpts(){const t=trip(),d=day();xModal(`<h4>🧭 Možnosti trasy</h4><div class="btnrow"><button class="${t.routeStyle!=='curvy'&&!t.avoidHighways?'primary':''}" onclick="xModalClose();navStyle('fast')">⚡ Najrýchlejšie</button><button class="${t.routeStyle!=='curvy'&&t.avoidHighways?'primary':''}" onclick="xModalClose();navStyle('nohw')">🛣️ Bez diaľnic</button><button class="${t.routeStyle==='curvy'?'primary':''}" onclick="xModalClose();navStyle('curvy')">🌀 Kľukato</button></div>
- <label class="chk"><input type="checkbox" ${XS.headUp!==false?'checked':''} onchange="xsSet('headUp',this.checked);proCam(true)"> 🧭 Mapa sa otáča v smere jazdy</label>
+ ${rpHtml(t,true)}<label class="chk"><input type="checkbox" ${XS.headUp!==false?'checked':''} onchange="xsSet('headUp',this.checked);proCam(true)"> 🧭 Mapa sa otáča v smere jazdy</label>
  <div class="btnrow">${d&&d.navDest?`<button onclick="xModalClose();navClear()">✕ Zrušiť cieľ</button>`:''}<button onclick="xModalClose();sharePos()">📤 Poslať polohu</button><button onclick="xModalClose();sosOpen()">🆘 Pomoc</button></div>
  <div class="btnrow"><button class="danger" onclick="xModalClose();rideEnd(day().id)">⏹ Ukončiť jazdu</button><button onclick="xModalClose()">Zavrieť</button></div>`)}
 function navStart(){NAV.preview=false;hudFollow(true);if(VOICE.on)say('Navigácia spustená');toast('🧭 Navigácia spustená',2000)}
@@ -5800,7 +5827,59 @@ function hudUpdate(){if(!document.body.classList.contains('rfull'))return;const 
   else if(NAV.busy)html='<div class="hinf">Počítam trasu…</div>';
   else html=`<div class="hwhere" onclick="hudSearch(true)">🔎 Kam ideš?</div><div class="hinf">${trip().quick?'Voľná jazda – radary a limity sú zapnuté':'Jazda'}</div>`;
   if(mid._h!==html){mid.innerHTML=html;mid._h=html}}
+ dashUpdate()
  proCam()}
+function dashUpdate(){const dh=$('#hdash');if(!dh)return;const on=XS.dash!==false;dh.style.display=on?'':'none';const land=innerWidth>innerHeight;const top=$('#hTop'),hr=document.querySelector('.hright');
+ if(on){const html=dashHtml(day());if(dh._h!==html){dh.innerHTML=html;dh._h=html}}
+ const tb=top&&top.style.display!=='none'?top.getBoundingClientRect().bottom:0;
+ if(!land){dh.style.top=(tb?tb+6:8)+'px';if(hr)hr.style.top=((on&&dh.innerHTML?dh.getBoundingClientRect().bottom:tb)+12)+'px'}else{dh.style.top=(tb?tb:0)+'px';if(hr)hr.style.top=''}}
+
+/* ================= 📊 MOTO PANEL: zákruty, stúpanie, kompas, výška, počasie ================= */
+const DASH={wx:null,wxT:0,wxLL:null,elBusy:false};
+const cmpTxt=h=>['S','SV','V','JV','J','JZ','Z','SZ'][Math.round(((h%360)+360)%360/45)%8];
+function pointAt(r,k){const cum=routeCum(r),c=r.coords;if(k<=0)return c[0];if(k>=cum[cum.length-1])return c[c.length-1];let lo=0,hi=cum.length-1;while(hi-lo>1){const m=(lo+hi)>>1;if(cum[m]<=k)lo=m;else hi=m}const f=(k-cum[lo])/((cum[hi]-cum[lo])||1);return [c[lo][0]+(c[hi][0]-c[lo][0])*f,c[lo][1]+(c[hi][1]-c[lo][1])*f]}
+async function dashWx(ll){if(!navigator.onLine||(Date.now()-DASH.wxT<600e3&&DASH.wxLL&&hav(DASH.wxLL,ll)<15))return;DASH.wxT=Date.now();DASH.wxLL=ll;
+ try{const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${ll[0].toFixed(3)}&longitude=${ll[1].toFixed(3)}&current=temperature_2m,wind_speed_10m,wind_direction_10m,wind_gusts_10m,precipitation,weather_code&wind_speed_unit=kmh`);const j=await r.json();if(j.current)DASH.wx=j.current}catch(e){}}
+async function dashElev(d){const r=d.route;if(!r||!r.coords||r.coords.length<2||DASH.elBusy||!navigator.onLine)return;const sig=routeSig(d);if(r._elD&&r._elD.sig===sig)return;if(DASH.elT&&Date.now()-DASH.elT<60e3&&DASH.elSig===sig)return;DASH.elBusy=true;DASH.elT=Date.now();DASH.elSig=sig;
+ try{const tot=routeCum(r)[routeCum(r).length-1];const step=Math.max(0.2,tot/1200);const pts=[];for(let k=0;k<=tot+1e-9;k+=step)pts.push(pointAt(r,k));const ele=[];
+  for(let i=0;i<pts.length;i+=100){const ch=pts.slice(i,i+100);const res=await fetch(`https://api.open-meteo.com/v1/elevation?latitude=${ch.map(p=>p[0].toFixed(5)).join(',')}&longitude=${ch.map(p=>p[1].toFixed(5)).join(',')}`);const j=await res.json();if(!j.elevation)throw 0;ele.push(...j.elevation)}
+  Object.defineProperty(r,'_elD',{value:{sig,step,ele},enumerable:false,configurable:true})}catch(e){}DASH.elBusy=false}
+function eleAt(r,k){const E=r&&r._elD;if(!E)return null;const x=k/E.step,i=Math.floor(x);if(i<0)return E.ele[0];if(i>=E.ele.length-1)return E.ele[E.ele.length-1];return E.ele[i]+(E.ele[i+1]-E.ele[i])*(x-i)}
+function curveAhead(r,km){const cum=routeCum(r),tot=cum[cum.length-1];const pts=[];for(let k=km;k<=Math.min(km+0.7,tot);k+=0.01)pts.push(pointAt(r,k));if(pts.length<12)return null;
+ const hs=[];for(let i=1;i<pts.length;i++)hs.push(brg(pts[i-1],pts[i]));const dh=j=>((hs[j]-hs[j-1]+540)%360)-180;
+ for(let i=0;i+8<hs.length;i++){let t=0;for(let j=i+1;j<=i+8;j++)t+=dh(j);if(Math.abs(t)<45)continue;
+  let s=i;while(s>0&&Math.sign(dh(s))===Math.sign(t)&&Math.abs(dh(s))>1.5)s--;let e=i+8,tt=0;while(e+1<hs.length&&Math.sign(dh(e+1))===Math.sign(t)&&Math.abs(dh(e+1))>1.5)e++;for(let j=s+1;j<=e;j++)tt+=dh(j);
+  const dist=s*0.01,at=km+dist;if((r.man||[]).some(m=>m.t>=8&&m.t<=24&&Math.abs(cum[Math.min(m.i,cum.length-1)]-at)<0.05))return null;
+  const len=Math.max(0.02,(e-s)*0.01),R=len/(Math.abs(tt)*Math.PI/180)*1000;const v=Math.max(15,Math.min(110,Math.round(Math.sqrt(9.81*R*Math.tan(30*Math.PI/180))*3.6/5)*5));
+  return {dist,dir:tt>0?'R':'L',ang:Math.round(Math.abs(tt)),R:Math.round(R),v,hair:Math.abs(tt)>=150}}
+ return null}
+function dashCalc(d,ll){const r=d.route,ok=r&&r.coords&&r.coords.length>1&&NAV.prog!=null&&!(NAV.cur&&NAV.cur.d==='Mimo trasy');NAV.curve=null;NAV.grad=null;
+ if(ok){NAV.curve=curveAhead(r,NAV.prog);dashElev(d);const e0=eleAt(r,NAV.prog),e5=eleAt(r,NAV.prog+0.5),e2=eleAt(r,NAV.prog+2);if(e0!=null&&e5!=null)NAV.grad={pct:Math.round((e5-e0)/5),d2:Math.round(e2-e0),ele:Math.round(e0)}}
+ dashWx(ll)}
+const curveSvg=(dir,ang)=>{const a=Math.min(178,Math.max(40,ang));const rad=a*Math.PI/180,R=a>100?10.5:a>70?16:24,sx=dir==='R'?1:-1;const cx=24+sx*R,cy=40;const ex=cx-sx*R*Math.cos(rad),ey=cy-R*Math.sin(rad);
+ return `<svg viewBox="0 0 48 48" width="56" height="56" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"><path d="M24 46V40A${R} ${R} 0 0 ${dir==='R'?1:0} ${ex.toFixed(1)} ${ey.toFixed(1)}"/></svg>`};
+function dashHtml(d){const c=NAV.curve,g=NAV.grad,w=DASH.wx,hd=XR.head;const land=innerWidth>innerHeight;const alt=XR.alt!=null&&!isNaN(XR.alt)?Math.round(XR.alt):(g?g.ele:null);
+ const curve=c&&c.dist<0.6?`<div class="dt dcurve${c.dist<0.25?' near':''}">${curveSvg(c.dir,c.ang)}<div><b class="dred">${Math.round(c.dist*1000/10)*10} m</b><span>${c.hair?'Vracák':'Zákruta'} ${c.dir==='R'?'vpravo':'vľavo'} ${c.ang}°</span></div><div class="advs">${c.v}</div></div>`:`<div class="dt dcurve"><div class="dmut">〰</div><div><b>Bez ostrých zákrut</b><span>najbližších 600 m</span></div></div>`;
+ const grad=g?`<div class="dt"><div class="dic">${g.pct>=0?'◢':'◣'}</div><div><b class="${Math.abs(g.pct)>=8?'dorg':''}">${g.pct>0?'+':''}${g.pct} %</b><span>${g.d2>=0?'▲':'▼'} ${Math.abs(g.d2)} m na 2 km</span></div></div>`:'';
+ const cmp=hd!=null?`<div class="dt"><svg viewBox="0 0 40 40" width="40" height="40"><circle cx="20" cy="20" r="17" fill="none" stroke="#9ca3af" stroke-width="3"/><g transform="rotate(${-hd} 20 20)"><path d="M20 6l5 14h-10z" fill="#ef4444"/><path d="M20 34l5-14h-10z" fill="#e5e7eb"/></g></svg><div><b>${cmpTxt(hd)}</b><span>${Math.round(hd)}°</span></div></div>`:'';
+ const altT=alt!=null?`<div class="dt"><div class="dic">⛰</div><div><b>${alt} m</b><span>nadm. výška</span></div></div>`:'';
+ let wx='';if(w){const rel=hd!=null?((w.wind_direction_10m+180-hd)%360+360)%360:w.wind_direction_10m+180;const kind=hd==null?'':(rel>135&&rel<225?'protivietor':rel<45||rel>315?'v chrbát':'bočný');const strong=(w.wind_gusts_10m||w.wind_speed_10m)>=45;
+  wx=`<div class="dt"><div class="dic">🌡</div><div><b>${Math.round(w.temperature_2m)} °C</b><span>${w.precipitation>0?'🌧 prší':(w.temperature_2m<=3?'❄ pozor šmyk':'teplota')}</span></div></div><div class="dt"><svg viewBox="0 0 40 40" width="40" height="40"><circle cx="20" cy="20" r="17" fill="none" stroke="${strong?'#f5c542':'#9ca3af'}" stroke-width="3"/><path transform="rotate(${Math.round(rel)} 20 20)" d="M20 7v24M13 24l7 7 7-7" stroke="${strong?'#f5c542':'#e5e7eb'}" stroke-width="3.5" fill="none" stroke-linecap="round"/></svg><div><b class="${strong?'dyel':''}">${Math.round(w.wind_speed_10m)}<small> km/h</small></b><span>${kind}${w.wind_gusts_10m?' · nárazy '+Math.round(w.wind_gusts_10m):''}</span></div></div>`}
+ const r=d.route;let dest='';if(d.navDest&&r&&NAV.prog!=null){const rem=Math.max(0,r.distance/1000-NAV.prog);dest=`<div class="dt"><div class="dic">🏁</div><div><b>${rem<10?rem.toFixed(1).replace('.',','):Math.round(rem)} km</b><span>${esc(d.navDest.name||'cieľ')}</span></div></div>`}
+ if(land)return curve+grad+cmp+altT+wx+dest;
+ const wxc=w?`<div class="dt"><div><b>${Math.round(w.temperature_2m)}°</b><span>💨 ${Math.round(w.wind_speed_10m)} km/h</span></div></div>`:'';
+ return (c&&c.dist<0.6?curve:cmp)+(grad||altT)+wxc}
+function dashToggle(){xsSet('dash',XS.dash===false);document.body.classList.toggle('dash',XS.dash!==false);proLayout();hudUpdate()}
+
+/* --- preferencie trasy (ako MotoCurves) --- */
+function rpOpts(t){const p=t.rp||{};const o={use_highways:t.avoidHighways?0:1,use_tolls:p.noTolls?0:(t.avoidHighways?0.3:0.6)};if(p.main==='avoid')o.use_primary=0.1;else if(p.main==='prefer')o.use_primary=0.9;if(p.unpaved)o.use_trails=0.6;else o.use_trails=0;return o}
+function rpSet(k,v){const t=trip();t.rp=Object.assign({},t.rp,{[k]:v});save()}
+function rpHtml(t,nav){const p=t.rp||{};return `<div class="small muted" style="margin-top:8px">Preferencie trasy</div>
+ <label class="chk"><input type="checkbox" ${p.shortest?'checked':''} onchange="rpSet('shortest',this.checked)${nav?';navReplan()':''}"> 📏 Najkratšia trasa (namiesto najrýchlejšej)</label>
+ <label class="chk"><input type="checkbox" ${p.noTolls?'checked':''} onchange="rpSet('noTolls',this.checked)${nav?';navReplan()':''}"> 💶 Vyhnúť sa mýtu</label>
+ <label class="chk"><input type="checkbox" ${p.unpaved?'checked':''} onchange="rpSet('unpaved',this.checked)${nav?';navReplan()':''}"> 🏞️ Povoliť nespevnené cesty (terén)</label>
+ <label>🛣️ Hlavné cesty</label><select onchange="rpSet('main',this.value)${nav?';navReplan()':''}"><option value="" ${!p.main?'selected':''}>bežne</option><option value="avoid" ${p.main==='avoid'?'selected':''}>vyhýbať sa (viac vedľajších ciest)</option><option value="prefer" ${p.main==='prefer'?'selected':''}>uprednostniť</option></select>`}
+function navReplan(){const d=day();if(d&&d.navDest&&RIDE.pos)navTo(d.navDest.lat,d.navDest.lng,d.navDest.name)}
 
 /* ================= Štart ================= */
 (async function init(){
