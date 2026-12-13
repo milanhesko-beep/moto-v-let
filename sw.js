@@ -1,5 +1,5 @@
 // Moto Výlet – service worker: offline aplikácia + uložené mapové dlaždice
-const SHELL = 'mv-shell-v9';
+const SHELL = 'mv-shell-v10';
 const TILES = 'tiles-v1';
 const SHELL_FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
@@ -7,7 +7,9 @@ self.addEventListener('install', e => {
   e.waitUntil(caches.open(SHELL).then(c => c.addAll(SHELL_FILES)));
   self.skipWaiting();
 });
-self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
+self.addEventListener('activate', e => e.waitUntil(
+  caches.keys().then(k => Promise.all(k.filter(n => n.startsWith('mv-shell-') && n !== SHELL).map(n => caches.delete(n)))).then(() => self.clients.claim())
+));
 
 const isTile = u => /basemaps\.cartocdn\.com|tile\.opentopomap\.org|arcgisonline\.com\/ArcGIS\/rest\/services\/World_(Imagery|Street_Map|Topo_Map)/.test(u);
 const norm = u => u.replace(/:\/\/[a-d]\.basemaps\.cartocdn\.com/, '://a.basemaps.cartocdn.com')

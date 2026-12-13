@@ -5419,7 +5419,7 @@ function extRideStart(d){motionStart();XR.prev=null;XR.prevH=null;XR.lastIdx=nul
  if(d.route&&routeCoords(d).length>1&&!roadOk(d)&&(XS.radar||XS.limits))loadRoadData(d,true).then(()=>{if(!(d.ccs&&d.ccs.sig===routeSig(d)))loadCountries(d,true)});
  else if(d.route&&!(d.ccs&&d.ccs.sig===routeSig(d)))loadCountries(d,true);
  if(XS.haz)hazLoad();if(G.code)grpListen();if(XS.rFull)rideFull(true)}
-function extRideEnd(){navTurnMark();if(document.body.classList.contains('rfull'))rideFull(false);motionStop();showXA('','');document.body.classList.remove('overspd');grpUnlisten()}
+function extRideEnd(){if(UPD_PENDING){UPD_PENDING=false;setTimeout(updBanner,1500)}navTurnMark();if(document.body.classList.contains('rfull'))rideFull(false);motionStop();showXA('','');document.body.classList.remove('overspd');grpUnlisten()}
 function garFlush(){if(XR.km>0.05){const b=garBike();if(b){b.odo=Math.round((b.odo+XR.km)*10)/10;garSave();toast(`🔧 ${b.name}: +${XR.km.toFixed(1).replace('.',',')} km na tachometri (${Math.round(b.odo).toLocaleString('sk-SK')} km)`,4500)}}XR.km=0}
 
 /* ---------- nastavenia ---------- */
@@ -5881,6 +5881,10 @@ function rpHtml(t,nav){const p=t.rp||{};return `<div class="small muted" style="
  <label>🛣️ Hlavné cesty</label><select onchange="rpSet('main',this.value)${nav?';navReplan()':''}"><option value="" ${!p.main?'selected':''}>bežne</option><option value="avoid" ${p.main==='avoid'?'selected':''}>vyhýbať sa (viac vedľajších ciest)</option><option value="prefer" ${p.main==='prefer'?'selected':''}>uprednostniť</option></select>`}
 function navReplan(){const d=day();if(d&&d.navDest&&RIDE.pos)navTo(d.navDest.lat,d.navDest.lng,d.navDest.name)}
 
+/* --- nová verzia appky: ponuka na obnovenie (nie počas jazdy) --- */
+function updBanner(){if(S.view==='ride'){UPD_PENDING=true;return}let b=$('#updBan');if(b)return;b=document.createElement('div');b.id='updBan';b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 16px);z-index:4500;background:#16a34a;color:#fff;border-radius:14px;padding:10px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 6px 20px rgba(0,0,0,.5);font-weight:700;max-width:94vw';
+ b.innerHTML='🆕 Je k dispozícii nová verzia appky <button style="background:#fff;color:#111;border:0;border-radius:10px;padding:8px 12px;font-weight:800" onclick="location.reload()">Obnoviť</button><button style="background:transparent;color:#fff;border:0;font-size:18px" onclick="this.parentNode.remove()">✕</button>';document.body.appendChild(b)}
+let UPD_PENDING=false;
 /* ================= Štart ================= */
 (async function init(){
  if(typeof L==='undefined'){document.body.innerHTML='<div style="padding:30px">Mapová knižnica sa nenačítala.</div>';return}
@@ -5896,7 +5900,9 @@ function navReplan(){const d=day();if(d&&d.navDest&&RIDE.pos)navTo(d.navDest.lat
  renderAll(true);
  window.addEventListener('resize',()=>{if(S.view==='day'&&S.dayTab==='route'&&day()&&day().elev)drawElev(day().elev)});
  if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
- if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+ if('serviceWorker' in navigator&&location.protocol.startsWith('http')){const had=!!navigator.serviceWorker.controller;navigator.serviceWorker.register('sw.js').then(reg=>{const chk=()=>{try{reg.update()}catch(e){}};setInterval(chk,30*60e3);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')chk()})}).catch(()=>{});
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had)updBanner()})}
+ try{if(window.ResizeObserver&&map){let rt=null;new ResizeObserver(()=>{clearTimeout(rt);rt=setTimeout(()=>{try{map.invalidateSize({pan:false})}catch(e){}},120)}).observe($('#map'))}}catch(e){}
  extInit();
  await importFromHash();
  window.addEventListener('hashchange',()=>importFromHash());
