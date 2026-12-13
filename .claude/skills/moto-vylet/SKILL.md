@@ -64,13 +64,13 @@ Používateľovi napíš: appku zavrieť a otvoriť (alebo „Obnoviť“ v zele
 - Sivé/rozbité dlaždice po zmene veľkosti kontajnera → `map.invalidateSize()`; appka má `ResizeObserver` na `#map`.
 - Ovládacie prvky nad mapou: `L.DomEvent.disableClickPropagation`, inak klik prejde do mapy.
 - Vrstvy cez panes (tile 200, overlay 400, marker 600, tooltip 650, popup 700); vlastný pane s textom → `pointerEvents:'none'`.
-- Stovky značiek (legendy, miesta, radary) → `leaflet.markercluster` (vyžaduje `maxZoom` na mape). Zatiaľ nepoužité – kandidát na zlepšenie.
+- Stovky značiek → `leaflet.markercluster` (vložený inline). V appke cez `cluLayer()` (trasy komunity, legendy, moto miesta); čistí sa v `drawMap()` pred `drawMap0`.
 - Pri odchode zo zobrazenia zruš časovače a `watchPosition`.
 
 **PWA (pwa-expert):**
 - Verzovaná cache + v `activate` mazať staré `mv-shell-*` (hotové).
 - Aktualizácia: `reg.update()` pri návrate do appky a každých 30 min; pri `controllerchange` zelený pruh „Nová verzia – Obnoviť“, **nikdy počas jazdy** (hotové: `updBanner`, `UPD_PENDING`).
-- Shell = network-first, dlaždice = cache-first. Cache dlaždíc zatiaľ nemá limit – pri problémoch s miestom pridať mazanie najstarších.
+- Shell = network-first, dlaždice = cache-first. Stiahnuté offline mapy sú v `tiles-v1` (bez limitu), automaticky uložené pri prezeraní v `tiles-auto` (max 4000, najstaršie sa mažú). Vymazanie v ⚙️ (`tilesClear`).
 - Inštalácia: manifest + ikony 192/512 (+ ideálne maskable ikona).
 
 **webapp-testing (Anthropic):**

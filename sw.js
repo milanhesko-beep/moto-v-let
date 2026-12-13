@@ -1,6 +1,9 @@
 // Moto Výlet – service worker: offline aplikácia + uložené mapové dlaždice
-const SHELL = 'mv-shell-v10';
-const TILES = 'tiles-v1';
+const SHELL = 'mv-shell-v11';
+const TILES = 'tiles-v1';          // stiahnuté na offline jazdu (bez limitu)
+const AUTO = 'tiles-auto', AUTO_MAX = 4000; // automaticky pri prezeraní (najstaršie sa mažú)
+let putN = 0;
+async function trim(){const c=await caches.open(AUTO);const k=await c.keys();if(k.length>AUTO_MAX)await Promise.all(k.slice(0,k.length-AUTO_MAX).map(r=>c.delete(r)))}
 const SHELL_FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
@@ -22,18 +25,18 @@ self.addEventListener('fetch', e => {
 
   // Mapové dlaždice: najprv z pamäte, inak zo siete (a uložiť)
   if (isTile(url)) {
-    e.respondWith(caches.open(TILES).then(async c => {
+    e.respondWith((async () => {
       const key = norm(url);
-      const hit = await c.match(key);
+      const hit = (await (await caches.open(TILES)).match(key)) || (await (await caches.open(AUTO)).match(key));
       if (hit) return hit;
       try {
         const r = await fetch(req);
-        if (r.ok && r.type !== 'opaque') c.put(key, r.clone());
+        if (r.ok && r.type !== 'opaque') { const cp = r.clone(); caches.open(AUTO).then(c => c.put(key, cp)).then(() => { if (++putN % 100 === 0) trim(); }); }
         return r;
       } catch (err) {
         return new Response('', { status: 504 });
       }
-    }));
+    })());
     return;
   }
 
