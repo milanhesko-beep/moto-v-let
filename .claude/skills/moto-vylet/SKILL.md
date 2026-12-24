@@ -27,6 +27,10 @@ Používateľ je Slovák, píše stručne, chce hotový výsledok. **Celé UI aj
 - Komunita: `C`, `CDB()` (Firestore adaptér, `where` aj 3-prvkové `[f,op,v]`), `ensureFB()`, kolekcie routes, routeGeo, comments, posts, events, users, reports, admins, ridepos, hazards, helpers, places.
 - Nastavenia výstrah: `XS` (`xsSet(k,v)`), garáž `GAR`.
 
+- Plynulý pohyb v jazde: `smoothFix()`/`smoothTick()` – predikcia polohy medzi GPS bodmi, kamera `setView(...,{animate:false})` ~15×/s; **nepoužívať animované panTo/setView na každý GPS bod** (spôsobovalo oneskorenie). Zoom rieši `PRO.z`.
+- Firebase: jediný vstup `ensureFB()` (zdieľaný sľub `FB_P`), `CDB_FIRE.init` čaká na prvý `onAuthStateChanged`. Pri redirecte sa stav uloží (`saveNow`) a po návrate sa obnoví komunita (`sessionStorage mv_after_login`). Kto sa už prihlásil (`lsGet('fbUsed')`), tomu sa Firebase načíta po štarte na pozadí.
+- Ukladanie: `save()` (oneskorené) + `saveNow()` aj pri `pagehide`/skrytí. Výlet „🧭 Voľné jazdy“ (`quick`) sa po štarte nikdy neotvorí – otvorí sa `S.lastTripId`.
+
 ## Nemeniteľné rozhodnutia používateľa
 - **Radary nechať zapnuté vo všetkých krajinách** (aj DE/AT/CH). Nepridávať varovania ani vypínanie podľa krajiny.
 - Výstrahy sú **vizuálne a veľké** (nepoužíva hands-free); hlas je len doplnok.
