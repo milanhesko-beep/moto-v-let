@@ -4131,7 +4131,7 @@ async function onMapClick(e){
  else if(S.mode==='poi'){const p={id:uid(),type:'other',name:'Zaujímavosť',note:'',link:'',lat,lng,done:false};d.pois.push(p);S.dayTab='poi';save();renderAll();const n=await reverseName(lat,lng);if(n){p.name=n;save();renderAll()}}
  else if(S.mode==='acc'){d.acc.lat=lat;d.acc.lng=lng;if(!d.acc.address){d.acc.address=await reverseName(lat,lng,true)||''}S.dayTab='acc';save();renderAll()}
 }
-async function confirmOverwriteGPX(d){if(d.route&&d.route.source==='gpx')return confirm('Tento deň má importovanú GPX trasu. Zmenou bodov sa nahradí trasou vypočítanou po cestách. Pokračovať?');return true}
+async function confirmOverwriteGPX(d){if(d.route&&d.route.source==='comm')return true;if(d.route&&d.route.source==='gpx')return confirm('Tento deň má importovanú GPX trasu. Zmenou bodov sa nahradí trasou vypočítanou po cestách. Pokračovať?');return true}
 
 /* ================= Geokódovanie a trasovanie ================= */
 async function reverseName(lat,lng,full){
@@ -4709,9 +4709,9 @@ function routeCard(x){ const r=avgR(x.ratings); const cov=safeImg(x.cover);
    <div class="small muted">${esc(x.region||'')}${x.region?' · ':''}${Math.round(x.km||0)} km · ${fmtH(x.hours||0)}${x.degKm?' · '+curveClass(x.degKm)[2]+' '+curveClass(x.degKm)[0].toLowerCase():''}</div>
    <div class="small">${stars(r.a)} <span class="muted">${r.n?r.a.toFixed(1)+' ('+r.n+')':'bez hodnotenia'} · od ${esc(x.author||'?')} · ${ago(tsMs(x.created))}</span></div>
    ${(x.tags||[]).length?`<div class="small muted" style="margin-top:2px">${x.tags.slice(0,5).map(esc).join(' · ')}</div>`:''}</div></div>`; }
-async function openRoute(id){ C.sel=(C.routes||[]).find(x=>x.id===id)||await CDB().get('routes',id); C.selGeo=null; C.comments=[]; renderCommunity();
+async function openRoute(id){ C.edit=null; C.sel=(C.routes||[]).find(x=>x.id===id)||await CDB().get('routes',id); C.selGeo=null; C.comments=[]; renderCommunity();
   try{ const [g,cm]=await Promise.all([CDB().get('routeGeo',id),CDB().list('comments',{where:['routeId',id]})]); if(C.sel&&C.sel.id===id){ C.selGeo=g&&g.p?decPoly(g.p):null; C.comments=cm.sort((a,b)=>tsMs(a.created)-tsMs(b.created)); renderCommunity(); drawMap(true); } }catch(e){ toast('⚠️ '+e.message); } }
-function closeRoute(){ C.sel=null; C.selGeo=null; renderCommunity(); drawMap(true); }
+function closeRoute(){ C.edit=null; C.sel=null; C.selGeo=null; renderCommunity(); drawMap(true); }
 function renderRouteDetail(){ const x=C.sel; if(!x) return ''; const r=avgR(x.ratings); const my=C.user&&x.ratings?x.ratings[C.user.uid]:0; const cov=safeImg(x.cover); const mine=C.user&&(x.uid===C.user.uid||C.admin);
   return `<div class="btnrow"><button class="sm" onclick="closeRoute()">◀ Späť na zoznam</button></div>
   <div class="card">${cov?`<img src="${cov}" style="width:100%;max-height:260px;object-fit:cover;border-radius:10px;margin-bottom:10px">`:''}
@@ -4723,7 +4723,9 @@ function renderRouteDetail(){ const x=C.sel; if(!x) return ''; const r=avgR(x.ra
    ${(x.wps||[]).length?`<div class="small"><b>Trasa:</b> ${x.wps.map(w=>esc(w.name)).join(' → ')}</div>`:''}
    ${(x.pois||[]).length?`<div class="small" style="margin-top:4px"><b>Tipy na zastávky:</b> ${x.pois.map(p=>esc((POI_TYPES[p.type]||'⭐').split(' ')[0]+' '+p.name)).join(', ')}</div>`:''}
    <div class="btnrow" style="margin-top:10px"><button class="primary" ${C.selGeo?'':'disabled'} onclick="importCommunityRoute()">➕ Pridať do môjho výletu</button><button ${C.selGeo?'':'disabled'} onclick="downloadCommunityGPX()">📤 GPX</button>
-    ${C.user?`<button class="sm" onclick="reportItem('routes','${esc(x.id)}')">🚩 Nahlásiť</button>`:''}${mine?`<button class="sm danger" onclick="deleteCommunityRoute('${esc(x.id)}')">🗑 Zmazať</button>`:''}</div></div>
+    ${C.user?`<button class="sm" onclick="reportItem('routes','${esc(x.id)}')">🚩 Nahlásiť</button>`:''}${mine?`<button class="sm danger" onclick="deleteCommunityRoute('${esc(x.id)}')">🗑 Zmazať</button>`:''}</div>
+   ${mine?`<div class="btnrow"><button onclick="crEditStart()">✏️ Upraviť názov a popis</button><button ${C.selGeo?'':'disabled'} onclick="crEditRoute()">🗺️ Upraviť trasu a body</button></div>`:''}</div>
+  ${mine&&C.edit?crEditForm():''}
   <div class="card"><h4>Tvoje hodnotenie</h4>${C.user?`<div>${[1,2,3,4,5].map(i=>`<span style="cursor:pointer;font-size:28px;color:${my>=i?'#f5c542':'#4a525c'}" onclick="rateRoute(${i})">★</span>`).join('')}</div>`:'<div class="small muted">Na hodnotenie sa prihlás (👤 Profil).</div>'}</div>
   <div class="card"><h4>💬 Komentáre (${C.comments.length})</h4>
    ${C.comments.map(c=>`<div style="padding:7px 0;border-bottom:1px solid var(--line)">${avatar(c.uid,c.name,24)} <b>${esc(c.name)}</b> <span class="small muted">${ago(tsMs(c.created))}</span>${C.user&&(c.uid===C.user.uid||C.admin)?` <span style="cursor:pointer;color:var(--bad)" class="small" onclick="delComment('${esc(c.id)}')">zmazať</span>`:''}${C.user&&c.uid!==C.user.uid?` <span style="cursor:pointer" class="small muted" onclick="reportItem('comments','${esc(c.id)}')">🚩</span>`:''}<div style="white-space:pre-wrap">${esc(c.text)}</div></div>`).join('')||'<div class="small muted">Zatiaľ bez komentárov. Jazdil si ju? Napíš stav ciest, tipy…</div>'}
@@ -4943,6 +4945,7 @@ function tabRoute(d,t){
   <div class="stat ${over?'warn':''}" style="cursor:pointer" title="Klik = naplánovať tankovanie na trase" onclick="fuelPlan()"><div class="v">${over?'⛽ '+Math.ceil(s.km/t.tankRange-1)+'×':'✓'}</div><div class="l">${over?'Tankovanie · naplánovať':'Na jednu nádrž'} (${t.tankRange} km)</div></div>
   ${(()=>{const m=motoScore(d);return m?`<div class="stat" title="Zákruty ${m.cs} · ${m.ws==null?'počasie nenačítané':'počasie '+m.ws} · dĺžka ${m.ls}"><div class="v"><span class="badge ${scoreCls(m.sc)}" style="font-size:17px">🏁 ${m.sc}</span></div><div class="l">Moto skóre dňa${m.ws==null?' (bez počasia)':''}</div></div>`:''})()}
  </div>
+ ${editHint(d)}
  ${routeExtrasCard(d)}
  ${(d.track&&d.track.length>1)?trackCard(d):''}
  <div class="card"><h4>Body trasy <span class="muted small">(Š = štart, C = cieľ; body môžeš v mape potiahnuť)</span></h4>
@@ -4993,11 +4996,7 @@ async function startFromPrev(){const t=trip(),d=day(),p=t.days[dayIndex(d)-1];if
 async function toggleStop(i){const d=day();d.waypoints[i].stop=!d.waypoints[i].stop;save();renderMain()}
 async function setProf(i,v){const d=day();if(!await confirmOverwriteGPX(d)){renderMain();return}d.waypoints[i].prof=v;save();await routeDay(d)}
 function clearRoute(){if(!confirm('Vymazať všetky body a trasu tohto dňa?'))return;const d=day();d.waypoints=[];d.route=null;d.elev=null;d.weather=null;save();renderAll()}
-function openNav(k){const w=day().waypoints;let url;
- if(k==='g'){const p=w.length>10?[w[0],...w.slice(1,-1).filter((_,i,a)=>i%Math.ceil(a.length/8)===0).slice(0,8),w[w.length-1]]:w;
-  url=`https://www.google.com/maps/dir/?api=1&travelmode=driving&origin=${p[0].lat},${p[0].lng}&destination=${p[p.length-1].lat},${p[p.length-1].lng}`+(p.length>2?'&waypoints='+p.slice(1,-1).map(x=>x.lat+','+x.lng).join('|'):'')}
- else{url=`https://mapy.com/fnc/v1/route?mapset=traffic&routeType=car_fast&start=${w[0].lng},${w[0].lat}&end=${w[w.length-1].lng},${w[w.length-1].lat}`+(w.length>2?'&waypoints='+w.slice(1,-1).slice(0,15).map(x=>x.lng+','+x.lat).join(';'):'')}
- window.open(url,'_blank')}
+
 
 /* ---------- Výškový profil ---------- */
 async function loadElev(){
@@ -5912,6 +5911,41 @@ function smoothTick(now){SM.raf=0;if(S.view!=='ride'||!SM.fix||!map){SM.pos=null
  const full=document.body.classList.contains('rfull');const mk=full?PRO.me:RIDE.me;if(mk)mk.setLatLng(p);
  if(RIDE.follow&&!NAV.preview&&now-SM.last>66&&!map._animatingZoom){SM.last=now;const z=full&&PRO.z?PRO.z:map.getZoom();try{map.setView(p,z,{animate:false,noMoveStart:true})}catch(e){}}
  SM.raf=requestAnimationFrame(smoothTick)}
+/* ================= ✏️ ÚPRAVA VLASTNÝCH TRÁS + LEPŠÍ EXPORT ================= */
+function crEditStart(){const x=C.sel;if(!x)return;C.edit={title:x.title||'',cc:x.cc||'',region:x.region||'',desc:x.desc||'',story:x.story||'',tags:(x.tags||[]).slice(),diff:x.diff||'',season:x.season||''};renderCommunity()}
+function crEditForm(){const e=C.edit;return `<div class="card"><h4>✏️ Upraviť zverejnenú trasu</h4>
+ <label>Názov *</label><input maxlength="100" value="${esc(e.title)}" oninput="C.edit.title=this.value">
+ <div class="grid2"><div><label>Krajina</label><input maxlength="2" value="${esc(e.cc)}" oninput="C.edit.cc=this.value.toLowerCase()"></div><div><label>Oblasť</label><input maxlength="80" value="${esc(e.region)}" oninput="C.edit.region=this.value"></div></div>
+ <label>Popis</label><textarea maxlength="4000" oninput="C.edit.desc=this.value">${esc(e.desc)}</textarea>
+ <label>📖 Cestopis</label><textarea maxlength="8000" style="min-height:90px" oninput="C.edit.story=this.value">${esc(e.story)}</textarea>
+ <label>Štítky</label><div class="chips">${RTAGS.map(tg=>`<label><input type="checkbox" ${e.tags.includes(tg)?'checked':''} onchange="C.edit.tags=this.checked?[...C.edit.tags,'${tg}']:C.edit.tags.filter(x=>x!=='${tg}')">${tg}</label>`).join('')}</div>
+ <div class="grid2"><div><label>Náročnosť</label><select onchange="C.edit.diff=this.value"><option value="">—</option>${['🟢 ľahká','🟡 stredná','🔴 náročná'].map(v=>`<option ${e.diff===v?'selected':''}>${v}</option>`).join('')}</select></div>
+ <div><label>Najlepšie obdobie</label><select onchange="C.edit.season=this.value"><option value="">—</option>${['🌸 jar','☀️ leto','🍂 jeseň','jar – jeseň'].map(v=>`<option ${e.season===v?'selected':''}>${v}</option>`).join('')}</select></div></div>
+ <div class="btnrow"><button class="primary" onclick="crEditSave()">💾 Uložiť zmeny</button><button onclick="C.edit=null;renderCommunity()">Zrušiť</button></div>
+ <div class="small muted">Body a priebeh trasy zmeníš cez „🗺️ Upraviť trasu a body“ – otvorí sa v plánovači a po úprave ju jedným tlačidlom aktualizuješ v komunite.</div></div>`}
+async function crEditSave(){const e=C.edit,x=C.sel;const title=(e.title||'').trim().slice(0,100);if(!title){toast('Zadaj názov');return}
+ const patch={title,cc:(e.cc||'').slice(0,2),region:(e.region||'').slice(0,80),desc:(e.desc||'').slice(0,4000),story:(e.story||'').slice(0,8000),tags:e.tags.slice(0,10),diff:e.diff,season:e.season};
+ try{await CDB().update('routes',x.id,patch);Object.assign(x,patch);const r=(C.routes||[]).find(y=>y.id===x.id);if(r)Object.assign(r,patch);C.edit=null;C.mine=null;renderCommunity();toast('💾 Uložené')}catch(err){toast('⚠️ '+err.message,5000)}}
+function crEditRoute(){const x=C.sel;if(!x||!C.selGeo)return;importCommunityRoute();const d=day();if(d){d.commId=x.id;d.route.source='comm';save();renderAll(true);setMode('wp');
+ toast('🗺️ Uprav body (➕ Bod trasy, presun, mazanie). Potom v záložke Trasa stlač „🌍 Aktualizovať v komunite“.',7000)}}
+async function crUpdateFromDay(){const d=day();if(!d||!d.commId)return;if(needLogin())return;if(!d.route||!d.route.coords||d.route.coords.length<2||d.waypoints.length<2){toast('Deň nemá trasu');return}
+ if(!confirm('Prepísať trasu v komunite touto upravenou verziou? (názov, popis a hodnotenia ostanú)'))return;
+ try{const st=stats(d),cv=curveSummary(d)||{degKm:0,share:0};const mid=d.route.coords[Math.floor(d.route.coords.length/2)];
+  const patch={km:Math.round(st.km*10)/10,hours:Math.round(st.h*100)/100,degKm:cv.degKm,share:cv.share,start:{lat:d.waypoints[0].lat,lng:d.waypoints[0].lng,name:d.waypoints[0].name},mid:{lat:mid[0],lng:mid[1]},
+   wps:d.waypoints.slice(0,40).map(w=>({lat:+(+w.lat).toFixed(5),lng:+(+w.lng).toFixed(5),name:String(w.name||'').slice(0,80),stop:!!w.stop})),
+   pois:d.pois.filter(p=>p.lat!=null).slice(0,40).map(p=>({type:p.type,name:String(p.name||'').slice(0,80),note:String(p.note||'').slice(0,300),lat:+(+p.lat).toFixed(5),lng:+(+p.lng).toFixed(5)}))};
+  await CDB().update('routes',d.commId,patch);try{await CDB().del('routeGeo',d.commId)}catch(e){}await CDB().set('routeGeo',d.commId,{uid:C.user.uid,p:encPoly(simplify(d.route.coords,0.00005))});
+  C.routes=null;C.mine=null;toast('🌍 Trasa v komunite je aktualizovaná',4000)}catch(e){toast('⚠️ '+e.message,6000)}}
+function editHint(d){if(!d||!d.route)return '';let h='';
+ if(d.route.source==='gpx'||d.route.source==='comm')h+=`<div class="card" style="border-color:var(--acc)"><div class="small">${d.route.source==='comm'?'🌍 Trasa prevzatá z komunity.':'📁 Trasa importovaná zo súboru.'} Názov dňa zmeníš hore v hlavičke. Body pridáš tlačidlom <b>➕ Bod trasy</b> nad mapou a ťuknutím do mapy, presúvať ich môžeš ťahaním; trasa sa potom prepočíta po cestách.</div><div class="btnrow"><button class="sm primary" onclick="S.mode='wp';renderModeBtns();toast('Ťukni do mapy, kam chceš pridať bod')">➕ Pridať bod trasy</button></div></div>`;
+ if(d.commId&&C.user)h+=`<div class="btnrow"><button class="primary" onclick="crUpdateFromDay()">🌍 Aktualizovať v komunite</button></div>`;else if(d.commId)h+=`<div class="small muted">Po prihlásení (🌍 Komunita → 👤) môžeš upravenú trasu aktualizovať v komunite.</div>`;return h}
+/* tvarové body z geometrie trasy, aby iné navigácie išli rovnakou cestou */
+function shapePts(d,n){const c=d.route&&d.route.coords;if(!c||c.length<3)return d.waypoints.map(w=>[w.lat,w.lng]);let tol=0.0003,s=simplify(c,tol);while(s.length>n+2&&tol<1){tol*=1.6;s=simplify(c,tol)}return s}
+function openNav(k){const d=day(),w=d.waypoints;if(!w.length&&!(d.route&&d.route.coords))return;
+ if(k==='g'){const p=shapePts(d,8);const url=`https://www.google.com/maps/dir/?api=1&travelmode=driving&origin=${p[0][0]},${p[0][1]}&destination=${p[p.length-1][0]},${p[p.length-1][1]}`+(p.length>2?'&waypoints='+p.slice(1,-1).map(x=>(+x[0]).toFixed(5)+','+(+x[1]).toFixed(5)).join('|'):'');window.open(url,'_blank');return}
+ const p=shapePts(d,15);const url=`https://mapy.com/fnc/v1/route?mapset=traffic&routeType=car_fast&start=${(+p[0][1]).toFixed(5)},${(+p[0][0]).toFixed(5)}&end=${(+p[p.length-1][1]).toFixed(5)},${(+p[p.length-1][0]).toFixed(5)}`+(p.length>2?'&waypoints='+p.slice(1,-1).map(x=>(+x[1]).toFixed(5)+','+(+x[0]).toFixed(5)).join(';'):'');
+ window.open(url,'_blank');setTimeout(()=>toast('ℹ️ Mapy.com si trasu prepočíta po svojom cez 15 bodov – pre 100 % rovnakú trasu použi „📤 GPX“ a v Mapy.com Importovať.',8000),400)}
+
 /* ================= Štart ================= */
 (async function init(){
  if(typeof L==='undefined'){document.body.innerHTML='<div style="padding:30px">Mapová knižnica sa nenačítala.</div>';return}

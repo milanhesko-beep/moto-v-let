@@ -1,5 +1,5 @@
 // Moto Výlet – service worker: offline aplikácia + uložené mapové dlaždice
-const SHELL = 'mv-shell-v12';
+const SHELL = 'mv-shell-v13';
 const TILES = 'tiles-v1';          // stiahnuté na offline jazdu (bez limitu)
 const AUTO = 'tiles-auto', AUTO_MAX = 4000; // automaticky pri prezeraní (najstaršie sa mažú)
 let putN = 0;
