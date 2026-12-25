@@ -3974,7 +3974,7 @@ body.riding #map{height:62vh}
   <button id="installBtn" style="display:none" onclick="installApp()">📲 Inštalovať</button>
   <button onclick="exportBackup()" title="Uloží všetky výlety aj fotky do jedného súboru">💾 Záloha</button>
   <button onclick="document.getElementById('importFile').click()">📂 Obnoviť zo zálohy</button>
-  <span id="appVer" style="font-size:11px;color:var(--muted);align-self:center">verzia 16</span>
+  <span id="appVer" style="font-size:11px;color:var(--muted);align-self:center">verzia 17</span>
   <input type="file" id="importFile" accept=".json,application/json" style="display:none" onchange="importBackup(this.files[0]);this.value=''">
 </header>
 
@@ -4946,6 +4946,7 @@ function tabRoute(d,t){
   <div class="stat ${over?'warn':''}" style="cursor:pointer" title="Klik = naplánovať tankovanie na trase" onclick="fuelPlan()"><div class="v">${over?'⛽ '+Math.ceil(s.km/t.tankRange-1)+'×':'✓'}</div><div class="l">${over?'Tankovanie · naplánovať':'Na jednu nádrž'} (${t.tankRange} km)</div></div>
   ${(()=>{const m=motoScore(d);return m?`<div class="stat" title="Zákruty ${m.cs} · ${m.ws==null?'počasie nenačítané':'počasie '+m.ws} · dĺžka ${m.ls}"><div class="v"><span class="badge ${scoreCls(m.sc)}" style="font-size:17px">🏁 ${m.sc}</span></div><div class="l">Moto skóre dňa${m.ws==null?' (bez počasia)':''}</div></div>`:''})()}
  </div>
+ ${fillBtn(d)}
  ${editHint(d)}
  ${routeExtrasCard(d)}
  ${(d.track&&d.track.length>1)?trackCard(d):''}
@@ -5949,6 +5950,34 @@ function openNav(k){const d=day(),w=d.waypoints;if(!w.length&&!(d.route&&d.route
  if(k==='g'){const p=shapePts(d,8);const url=`https://www.google.com/maps/dir/?api=1&travelmode=driving&origin=${p[0][0]},${p[0][1]}&destination=${p[p.length-1][0]},${p[p.length-1][1]}`+(p.length>2?'&waypoints='+p.slice(1,-1).map(x=>(+x[0]).toFixed(5)+','+(+x[1]).toFixed(5)).join('|'):'');window.open(url,'_blank');return}
  const p=shapePts(d,15);const url=`https://mapy.com/fnc/v1/route?mapset=traffic&routeType=car_fast&start=${(+p[0][1]).toFixed(5)},${(+p[0][0]).toFixed(5)}&end=${(+p[p.length-1][1]).toFixed(5)},${(+p[p.length-1][0]).toFixed(5)}`+(p.length>2?'&waypoints='+p.slice(1,-1).map(x=>(+x[1]).toFixed(5)+','+(+x[0]).toFixed(5)).join(';'):'');
  window.open(url,'_blank');setTimeout(()=>toast('ℹ️ Mapy.com si trasu prepočíta po svojom cez 15 bodov – pre 100 % rovnakú trasu použi „📤 GPX“ a v Mapy.com Importovať.',8000),400)}
+
+/* ================= ✨ DOPLNIŤ DEŇ: zaujímavosti, ubytovanie, reštaurácie (Google ★) ================= */
+async function autoFillDay(){const d=day();if(!d)return;const key=gKey();const c=routeCoords(d);
+ if(c.length<2&&!d.waypoints.length){toast('Najprv vytvor trasu dňa');return}
+ if(!key){S.dayTab='sug';renderMain();toast('⭐ Hodnotenia (★4,5+) poskytuje len Google – v záložke Návrhy raz zadaj Google API kľúč, potom stlač ✨ Doplniť deň znova.',8000);return}
+ const minR=+(prompt('Minimálne hodnotenie ★ (napr. 4.5):','4.5')||'').replace(',','.');if(!minR)return;const minN=50;
+ try{await loadGoogle(key)}catch(e){toast(e.message);return}
+ let Place,RP;try{({Place,SearchNearbyRankPreference:RP}=await google.maps.importLibrary('places'))}catch(e){toast('Places knižnica sa nenačítala');return}
+ const endP=d.acc.lat!=null?[d.acc.lat,d.acc.lng]:(d.waypoints.length?[d.waypoints[d.waypoints.length-1].lat,d.waypoints[d.waypoints.length-1].lng]:c[c.length-1]);
+ const along=c.length>1?resample(c,Math.max(12,Math.min(30,lineKm(c)/10))).slice(0,14):[endP];
+ const jobs=[];along.forEach(p=>{jobs.push(['sight',p,9000]);jobs.push(['food',p,6000])});jobs.push(['hotel',endP,12000]);jobs.push(['food',endP,5000]);
+ const found={};let done=0,ok=0,err=null;
+ for(const [cat,p,radius] of jobs){try{const {places}=await Place.searchNearby({fields:['id','displayName','location','rating','userRatingCount','googleMapsURI','formattedAddress'],locationRestriction:{center:{lat:p[0],lng:p[1]},radius},includedTypes:SUG_CATS[cat].g,maxResultCount:20,rankPreference:RP.POPULARITY,language:'sk'});ok++;
+   (places||[]).forEach(x=>{if((x.rating||0)>=minR&&(x.userRatingCount||0)>=minN&&x.location){const id='g_'+x.id;if(!found[id])found[id]={id,src:'g',cat,name:x.displayName||'?',lat:+x.location.lat().toFixed(6),lng:+x.location.lng().toFixed(6),rating:x.rating,count:x.userRatingCount,url:x.googleMapsURI||'',addr:x.formattedAddress||'',fetched:Date.now()}}})}catch(e){err=e;if(gAuthFailed)break}
+  done++;toast(`✨ Hľadám na Google ${done}/${jobs.length}…`,2500)}
+ if(!ok){toast('⚠️ Google vrátil chybu: '+(err&&err.message||'neznáma'),7000);return}
+ const all=Object.values(found);mergeSug(d,all);
+ const score=x=>x.rating*Math.log10(10+x.count);const have=new Set(d.pois.map(p=>p.name+'|'+Math.round(p.lat*1000)));
+ const pick=(cat,n,near)=>all.filter(x=>x.cat===cat&&(!near||hav(near,[x.lat,x.lng])<=near[2])).sort((a,b)=>score(b)-score(a)).filter(x=>!have.has(x.name+'|'+Math.round(x.lat*1000))).slice(0,n);
+ const sights=pick('sight',8),food=[];// reštaurácie rozložené po trase
+ const fl=all.filter(x=>x.cat==='food').sort((a,b)=>score(b)-score(a));for(const x of fl){if(food.length>=6)break;if(food.every(y=>hav([x.lat,x.lng],[y.lat,y.lng])>8))food.push(x)}
+ const hotels=pick('hotel',3,[endP[0],endP[1],15]);
+ const add=(x,type)=>{d.pois.push({id:uid(),type,name:String(x.name).slice(0,80),note:`★ ${x.rating.toFixed(1)} (${x.count}) · ${x.addr||''}`.slice(0,300),link:x.url,lat:x.lat,lng:x.lng,done:false})};
+ sights.forEach(x=>add(x,'castle'));food.forEach(x=>add(x,'food'));hotels.forEach(x=>add(x,'hotel'));
+ let accSet=false;if(hotels[0]&&d.acc.lat==null&&!d.acc.name){const h=hotels[0];Object.assign(d.acc,{name:h.name,address:h.addr||'',lat:h.lat,lng:h.lng,link:h.url||''});accSet=true}
+ save();await ensureGoogleLayer();renderAll();
+ toast(`✨ Pridané: ${sights.length} zaujímavostí, ${food.length} reštaurácií, ${hotels.length} ubytovaní${accSet?' (najlepšie nastavené ako ubytovanie dňa)':''} · všetko ★ ${minR}+`,7000)}
+function fillBtn(d){if(!d.route&&d.waypoints.length<1)return '';return `<div class="card" style="border-color:#16a34a"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><div class="grow small"><b>✨ Doplniť deň</b> – zaujímavosti po trase, reštaurácie a ubytovanie pri cieli s hodnotením Google ★ 4,5 a viac. Pridajú sa do Zaujímavostí, najlepšie ubytovanie do Ubytovania (ak je prázdne).</div><button class="primary" onclick="autoFillDay()">✨ Doplniť</button></div></div>`}
 
 /* ================= Štart ================= */
 (async function init(){

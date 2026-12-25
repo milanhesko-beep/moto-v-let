@@ -103,6 +103,11 @@ with sync_playwright() as p:
     check('názov dňa sa dá premenovať (✏️ + pole)',pg.evaluate("day().title")=='HU okruh' and pg.locator('#viewHead').inner_text().find('HU okruh')>=0)
     pg.fill('#dayTitleIn','Maďarsko okruh');pg.wait_for_timeout(200);hd=pg.locator('#viewHead h2').inner_text()
     check('dá sa prepísať aj „Deň N“',hd.startswith('Maďarsko okruh'),hd)
+    pg.evaluate("""(()=>{lsSet('gkey','AIzaTESTTESTTESTTESTTEST');window.loadGoogle=async()=>{};let k=0;const mk=(cat,lat,lng,r,n)=>({id:'p'+(k++),displayName:cat+k,location:{lat:()=>lat,lng:()=>lng},rating:r,userRatingCount:n,googleMapsURI:'https://maps.google.com/?q='+k,formattedAddress:'Adresa '+k});
+      window.google={maps:{importLibrary:async lib=>lib==='places'?{SearchNearbyRankPreference:{POPULARITY:1},Place:{searchNearby:async o=>{const t=o.includedTypes[0],c=o.locationRestriction.center;return {places:[mk(t,c.lat+0.001,c.lng,4.8,900),mk(t,c.lat-0.002,c.lng+0.01,4.2,2000),mk(t,c.lat,c.lng+0.003,4.6,120)]}}}}:{}}};})()""")
+    pg.evaluate("const d=day();d.pois=[];d.acc={name:'',address:'',price:'',phone:'',link:'',lat:null,lng:null};window.prompt=()=>'4.5';autoFillDay()");pg.wait_for_timeout(2500)
+    r=pg.evaluate("[day().pois.filter(p=>p.type==='castle').length,day().pois.filter(p=>p.type==='food').length,day().pois.filter(p=>p.type==='hotel').length,day().acc.name,day().pois.every(p=>/★ 4\\.[5-9]/.test(p.note))]")
+    check('✨ Doplniť deň: zaujímavosti, reštaurácie, ubytovanie ★4,5+',r[0]>0 and r[1]>0 and r[2]>0 and bool(r[3]) and r[4],r)
     n=pg.evaluate("(()=>{let u='';window.open=x=>{u=x};openNav('m');return (u.match(/waypoints=([^&]*)/)||['',''])[1].split(';').filter(Boolean).length})()")
     check('export do Mapy.com posiela tvarové body trasy',n>=1,n)
     pg.evaluate("xSettings()");pg.wait_for_timeout(300)
