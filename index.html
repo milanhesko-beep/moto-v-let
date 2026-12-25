@@ -4920,7 +4920,7 @@ function renderMain(){
 function stats(d){const t=trip();const km=dayKm(d),h=d.route?d.route.duration/3600:0;const fuel=km*t.consumption/100;return {km,h,hb:h*(1+t.breaks/100),fuel,cost:fuel*t.fuelPrice}}
 function renderDay(){
  const t=trip(),d=day(),i=dayIndex(d);
- $('#viewHead').innerHTML=`<div class="headrow"><h2><span class="dot" style="background:${DAY_COLORS[i%DAY_COLORS.length]}"></span>Deň ${i+1}${d.title?' – '+esc(d.title):''}<small>${d.date?fmtDate(d.date):''}</small></h2><div class="grow"></div>
+ $('#viewHead').innerHTML=`<div class="headrow"><h2><span class="dot" style="background:${DAY_COLORS[i%DAY_COLORS.length]}"></span>Deň ${i+1}${d.title?' – '+esc(d.title):''} <span onclick="renameDay()" title="Premenovať deň" style="cursor:pointer;font-size:.8em;opacity:.8">✏️</span><small>${d.date?fmtDate(d.date):''}</small></h2><div class="grow"></div>
  <button class="sm" ${i===0?'disabled':''} onclick="openDay('${t.days[i-1]&&t.days[i-1].id}')">◀ Predch.</button><button class="sm" ${i===t.days.length-1?'disabled':''} onclick="openDay('${t.days[i+1]&&t.days[i+1].id}')">Ďalší ▶</button>
  <button class="sm" onclick="moveDay(-1)" ${i===0?'disabled':''} title="Posunúť deň skôr">⇡</button><button class="sm" onclick="moveDay(1)" ${i===t.days.length-1?'disabled':''} title="Posunúť deň neskôr">⇣</button>
  <button class="sm primary" onclick="startRide()">🏍️ Jazda</button><button class="sm" onclick="sharePos()">📤 Poloha</button><button class="sm danger" onclick="deleteDay()">🗑 Zmazať deň</button></div>`;
@@ -4933,7 +4933,7 @@ function renderDay(){
 }
 function tabRoute(d,t){
  const s=stats(d);const over=s.km>t.tankRange;
- return `<div class="grid2"><div><label>Názov dňa</label><input value="${esc(d.title)}" placeholder="napr. Cez Donovaly na Liptov" onchange="setDay('title',this.value)"></div>
+ return `<div class="grid2"><div><label>Názov dňa</label><input id="dayTitleIn" value="${esc(d.title)}" placeholder="napr. Cez Donovaly na Liptov" oninput="setDay('title',this.value)"></div>
  <div style="display:flex;gap:8px"><div style="flex:2"><label>Dátum</label><input type="date" value="${d.date}" onchange="setDay('date',this.value);day().weather=null;"></div><div style="flex:1"><label>Odchod</label><input type="time" value="${d.depart||'09:00'}" onchange="day().depart=this.value;save();renderMain()"></div></div></div>
  <div class="stats" style="margin-top:12px">
   <div class="stat"><div class="v">${fmtKm(s.km)}</div><div class="l">Vzdialenosť${d.route&&d.route.straight?' (odhad)':''}</div></div>
@@ -4985,8 +4985,9 @@ function i0(d,t){return `<div class="btnrow" style="align-items:center">
  <button class="sm danger" ${d.waypoints.length||d.route?'':'disabled'} onclick="clearRoute()">🗑 Vymazať trasu</button></div>
  ${d.route&&d.route.source==='gpx'?'<div class="small muted">Trasa importovaná z GPX súboru.</div>':''}${d.route&&d.route.source==='osrm'?`<div class="small muted">${d.route.style==='curvy'?'🌀 Kľukatá trasa – vybraná najzákrutovejšia z variantov v rámci povolenej zachádzky':d.route.style==='mixed'?'Kombinovaná trasa – profil podľa úsekov':'Najrýchlejšia trasa po cestách'}${d.route.noHighways?', bez diaľnic':''}. Časy sú orientačné.</div>`:''}
  <details style="margin-top:10px"><summary style="cursor:pointer;color:var(--acc2)">🏍️ Tipy na kľukaté sedlá a cesty – pridať do trasy</summary><div class="btnrow" style="margin-top:8px">${PASSES.map((p,i)=>`<button class="sm" title="${p[2]}" onclick="addPass(${i})">${p[0]} <span class="muted">· ${p[2]}</span></button>`).join('')}</div><div class="small muted">Bod sa vloží do trasy na najvhodnejšie miesto a trasa sa prepočíta.</div></details>`}
+function renameDay(){const d=day();if(!d)return;if(S.dayTab==='route'){const e=$('#dayTitleIn');if(e){e.focus();e.select();e.scrollIntoView({block:'center'});return}}const v=prompt('Názov dňa:',d.title||'');if(v==null)return;setDay('title',v.trim().slice(0,80))}
 function setDay(k,v){day()[k]=v;save();renderSide();if(k==='title'||k==='date'){const h=$('#viewHead h2');if(h)renderDayHeadOnly()}}
-function renderDayHeadOnly(){const t=trip(),d=day(),i=dayIndex(d);const h=$('#viewHead h2');if(h)h.innerHTML=`<span class="dot" style="background:${DAY_COLORS[i%DAY_COLORS.length]}"></span>Deň ${i+1}${d.title?' – '+esc(d.title):''}<small>${d.date?fmtDate(d.date):''}</small>`}
+function renderDayHeadOnly(){const t=trip(),d=day(),i=dayIndex(d);const h=$('#viewHead h2');if(h)h.innerHTML=`<span class="dot" style="background:${DAY_COLORS[i%DAY_COLORS.length]}"></span>Deň ${i+1}${d.title?' – '+esc(d.title):''} <span onclick="renameDay()" title="Premenovať deň" style="cursor:pointer;font-size:.8em;opacity:.8">✏️</span><small>${d.date?fmtDate(d.date):''}</small>`}
 async function moveWp(i,dir){const d=day();if(!await confirmOverwriteGPX(d))return;const w=d.waypoints;[w[i],w[i+dir]]=[w[i+dir],w[i]];await routeDay(d)}
 async function delWp(i){const d=day();if(!await confirmOverwriteGPX(d))return;d.waypoints.splice(i,1);await routeDay(d)}
 async function reverseWp(){const d=day();if(!await confirmOverwriteGPX(d))return;d.waypoints.reverse();await routeDay(d)}
