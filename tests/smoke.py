@@ -47,6 +47,8 @@ with sync_playwright() as p:
     pg.route('**/nominatim.openstreetmap.org/**',nomi);pg.route('**/api.open-meteo.com/**',meteo)
     pg.route(re.compile(r'.*(arcgisonline|opentopomap|tile\.openstreetmap|google).*'),lambda r:r.abort())
     pg.goto('file://'+TEST);pg.wait_for_timeout(800)
+    AUTO="new MutationObserver(()=>{const b=document.getElementById('uiYes');if(b&&!b._c){b._c=1;setTimeout(()=>b.click(),30)}}).observe(document.body,{childList:true})"
+    pg.evaluate(AUTO)
     def pos(la,lg,s=20,h=90):pg.evaluate(f"onPos({{coords:{{latitude:{la},longitude:{lg},speed:{s},accuracy:5,heading:{h},altitude:500}},timestamp:Date.now()}})")
     # 1) navigácia bez plánovania
     pg.evaluate("navigator.geolocation.watchPosition=()=>1;quickNav()");pg.wait_for_timeout(400)
@@ -75,7 +77,7 @@ with sync_playwright() as p:
     check('po jazde je mapa v poriadku (position:relative, bez rotácie)',st[0]=='relative' and not st[1] and not st[2] and not st[3],st)
     pg.screenshot(path=os.path.join(OUT,'4_community.png'),full_page=True)
     check('komunita sa načíta aj po jazde (prihlásenie zdieľané)',pg.evaluate("C.ready==='ok'")and pg.locator('#content').inner_text().find('Načítavam')<0,pg.evaluate("C.ready"))
-    pg.evaluate("quickNav()");pg.wait_for_timeout(300);pg.evaluate("saveNow()");pg.wait_for_timeout(500);pg.reload();pg.wait_for_timeout(1500)
+    pg.evaluate("quickNav()");pg.wait_for_timeout(300);pg.evaluate("saveNow()");pg.wait_for_timeout(500);pg.reload();pg.wait_for_timeout(1500);pg.evaluate(AUTO)
     check('po reštarte sa neotvorí výlet Voľné jazdy, ale posledný skutočný',pg.evaluate("!trip().quick"),pg.evaluate("trip().name"))
     pg.evaluate("openCommunity()");pg.wait_for_timeout(600)
     pg.evaluate("setCTab('legends')");pg.wait_for_timeout(1200)
@@ -105,8 +107,9 @@ with sync_playwright() as p:
     check('dá sa prepísať aj „Deň N“',hd.startswith('Maďarsko okruh'),hd)
     pg.evaluate("""(()=>{lsSet('gkey','AIzaTESTTESTTESTTESTTEST');window.loadGoogle=async()=>{};let k=0;const mk=(cat,lat,lng,r,n)=>({id:'p'+(k++),displayName:cat+k,location:{lat:()=>lat,lng:()=>lng},rating:r,userRatingCount:n,googleMapsURI:'https://maps.google.com/?q='+k,formattedAddress:'Adresa '+k});
       window.google={maps:{importLibrary:async lib=>lib==='places'?{SearchNearbyRankPreference:{POPULARITY:1},Place:{searchNearby:async o=>{const t=o.includedTypes[0],c=o.locationRestriction.center;return {places:[mk(t,c.lat+0.001,c.lng,4.8,900),mk(t,c.lat-0.002,c.lng+0.01,4.2,2000),mk(t,c.lat,c.lng+0.003,4.6,120)]}}}}:{}}};})()""")
-    pg.evaluate("const d=day();d.pois=[];d.acc={name:'',address:'',price:'',phone:'',link:'',lat:null,lng:null};window.prompt=()=>'4.5';autoFillDay()");pg.wait_for_timeout(2500)
+    pg.evaluate("const d=day();d.pois=[];d.acc={name:'',address:'',price:'',phone:'',link:'',lat:null,lng:null};autoFillDay()");pg.wait_for_timeout(2500)
     r=pg.evaluate("[day().pois.filter(p=>p.type==='castle').length,day().pois.filter(p=>p.type==='food').length,day().pois.filter(p=>p.type==='hotel').length,day().acc.name,day().pois.every(p=>/★ 4\\.[5-9]/.test(p.note))]")
+    check('vlastné dialógy namiesto confirm/prompt',pg.evaluate("typeof uiConfirm==='function'"))
     check('✨ Doplniť deň: zaujímavosti, reštaurácie, ubytovanie ★4,5+',r[0]>0 and r[1]>0 and r[2]>0 and bool(r[3]) and r[4],r)
     n=pg.evaluate("(()=>{let u='';window.open=x=>{u=x};openNav('m');return (u.match(/waypoints=([^&]*)/)||['',''])[1].split(';').filter(Boolean).length})()")
     check('export do Mapy.com posiela tvarové body trasy',n>=1,n)

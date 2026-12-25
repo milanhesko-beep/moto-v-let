@@ -42,7 +42,8 @@ Používateľ je Slovák, píše stručne, chce hotový výsledok. **Celé UI aj
 ## Pravidlá pri úpravách
 1. Veľké zmeny píš ako samostatný blok JS a vlož ho pred `/* ================= Štart ================= */`. Existujúce funkcie meň **presnými náhradami reťazcov** (Python skript, `assert s.count(old)==1`), nie ručným prepisovaním veľkých častí.
 2. Po každej zmene: vytiahni posledný `<script>` a spusti `node --check`.
-3. Všetok text od používateľov cez `esc()`; obrázky cez `safeImg`, odkazy cez `safeUrl`.
+3. **Nikdy `confirm()`/`prompt()`/`alert()`** – vstavaný prehliadač ich neukáže. Používaj `await uiConfirm(msg)` a `await uiPrompt(msg,def)` (funkcia musí byť async). Pri každom nasadení zvýš aj „verzia N“ v hlavičke (`#appVer`) spolu so SHELL v sw.js.
+4. Všetok text od používateľov cez `esc()`; obrázky cez `safeImg`, odkazy cez `safeUrl`.
 4. Mobil je hlavný cieľ: skontroluj 390×844 a aj na šírku 844×390.
 5. Po zmene `#map` štýlov vždy vráť `position:relative` (Leaflet ho nastavuje inline; jeho odstránenie rozbije celú mapu – už sa raz stalo).
 

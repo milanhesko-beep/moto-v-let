@@ -3974,7 +3974,7 @@ body.riding #map{height:62vh}
   <button id="installBtn" style="display:none" onclick="installApp()">📲 Inštalovať</button>
   <button onclick="exportBackup()" title="Uloží všetky výlety aj fotky do jedného súboru">💾 Záloha</button>
   <button onclick="document.getElementById('importFile').click()">📂 Obnoviť zo zálohy</button>
-  <span id="appVer" style="font-size:11px;color:var(--muted);align-self:center">verzia 17</span>
+  <span id="appVer" style="font-size:11px;color:var(--muted);align-self:center">verzia 18</span>
   <input type="file" id="importFile" accept=".json,application/json" style="display:none" onchange="importBackup(this.files[0]);this.value=''">
 </header>
 
@@ -4132,7 +4132,7 @@ async function onMapClick(e){
  else if(S.mode==='poi'){const p={id:uid(),type:'other',name:'Zaujímavosť',note:'',link:'',lat,lng,done:false};d.pois.push(p);S.dayTab='poi';save();renderAll();const n=await reverseName(lat,lng);if(n){p.name=n;save();renderAll()}}
  else if(S.mode==='acc'){d.acc.lat=lat;d.acc.lng=lng;if(!d.acc.address){d.acc.address=await reverseName(lat,lng,true)||''}S.dayTab='acc';save();renderAll()}
 }
-async function confirmOverwriteGPX(d){if(d.route&&d.route.source==='comm')return true;if(d.route&&d.route.source==='gpx')return confirm('Tento deň má importovanú GPX trasu. Zmenou bodov sa nahradí trasou vypočítanou po cestách. Pokračovať?');return true}
+async function confirmOverwriteGPX(d){if(d.route&&d.route.source==='comm')return true;if(d.route&&d.route.source==='gpx')return await uiConfirm('Tento deň má importovanú GPX trasu. Zmenou bodov sa nahradí trasou vypočítanou po cestách. Pokračovať?');return true}
 
 /* ================= Geokódovanie a trasovanie ================= */
 async function reverseName(lat,lng,full){
@@ -4233,8 +4233,8 @@ async function snapMajor(pts){try{const j=await overpass(`[out:json][timeout:30]
  return pts.map(p=>{let best=p,bd=1e9;nodes.forEach(n=>{const d=hav(p,n);if(d<bd){bd=d;best=n}});const q=bd<6?best:p;return [+q[0].toFixed(5),+q[1].toFixed(5)]})}catch(e){return pts.map(p=>[+p[0].toFixed(5),+p[1].toFixed(5)])}}
 async function roundTrip(){
  const d=day(),t=trip();const km=Math.max(20,+($('#rtKm')||{}).value||150);const dirSel=($('#rtDir')||{}).value||'rand';
- if(d.route&&d.route.source==='gpx'&&!confirm('Nahradiť importovanú GPX trasu okruhom?'))return;
- if(d.waypoints.length>2&&!confirm('Okruh nahradí súčasné body trasy (štart ostane). Pokračovať?'))return;
+ if(d.route&&d.route.source==='gpx'&&!await uiConfirm('Nahradiť importovanú GPX trasu okruhom?'))return;
+ if(d.waypoints.length>2&&!await uiConfirm('Okruh nahradí súčasné body trasy (štart ostane). Pokračovať?'))return;
  let s,name0;if(d.waypoints[0]){s=[d.waypoints[0].lat,d.waypoints[0].lng];name0=d.waypoints[0].name}else{const c=map.getCenter();s=[+c.lat.toFixed(5),+c.lng.toFixed(5)];name0=await reverseName(s[0],s[1])||'Štart'}
  const style=t.routeStyle||'fast';const target=style==='curvy'?km/1.1:km;let ratio=1.25;
  const mkW=v=>[{lat:s[0],lng:s[1],name:name0},...v.map((x,i)=>({lat:x[0],lng:x[1],name:'Okruh '+(i+1),major:2})),{lat:s[0],lng:s[1],name:name0}];
@@ -4322,7 +4322,7 @@ function setG(k,v){gcfg()[k]=v;lsSet('gcfg',GCFG)}
 function toggleGCat(c,on){const g=gcfg();g.cats=on?[...new Set([...g.cats,c])]:g.cats.filter(x=>x!==c);lsSet('gcfg',g)}
 const gKey=()=>lsGet('gkey','');
 function saveGKey(){const v=($('#gk')||{}).value;if(!v||v.trim().length<20){toast('Vlož celý API kľúč');return}lsSet('gkey',v.trim());gAuthFailed=false;renderMain();toast('Kľúč uložený v tomto prehliadači')}
-function clearGKey(){if(!confirm('Odstrániť uložený Google kľúč z tohto prehliadača?'))return;lsSet('gkey','');renderMain()}
+async function clearGKey(){if(!await uiConfirm('Odstrániť uložený Google kľúč z tohto prehliadača?'))return;lsSet('gkey','');renderMain()}
 let gLoading=null,gAuthFailed=false;
 function loadGoogle(key){if(window.google&&google.maps&&google.maps.importLibrary)return Promise.resolve();if(gLoading)return gLoading;
  gLoading=new Promise((res,rej)=>{window.__gmok=res;window.gm_authFailure=()=>{gAuthFailed=true;toast('⚠️ Google odmietol API kľúč – skontroluj kľúč, zapnuté API a fakturačný účet.',6000)};
@@ -4344,7 +4344,7 @@ async function gSearch(){
  if(cfg.scope==='view'){const c=map.getCenter();radius=Math.min(50000,Math.max(2000,map.distance(c,map.getBounds().getNorthEast())));centers=[[c.lat,c.lng]]}
  else if(cfg.scope==='end'){const e=d.acc.lat!=null?[d.acc.lat,d.acc.lng]:(d.waypoints.length?[d.waypoints[d.waypoints.length-1].lat,d.waypoints[d.waypoints.length-1].lng]:null);if(!e){toast('Deň nemá cieľ ani ubytovanie');return}centers=[e];radius=10000}
  else{const c=routeCoords(d);if(c.length<2){toast('Najprv vytvor trasu, alebo zvoľ „výrez mapy“');return}centers=resample(c,15);radius=8000}
- const n=centers.length*cfg.cats.length;if(n>40&&!confirm(`Vyhľadávanie spraví ${n} dopytov na Google (spotrebuje bezplatný limit). Pokračovať?`))return;
+ const n=centers.length*cfg.cats.length;if(n>40&&!await uiConfirm(`Vyhľadávanie spraví ${n} dopytov na Google (spotrebuje bezplatný limit). Pokračovať?`))return;
  try{await loadGoogle(key)}catch(e){toast(e.message);return}
  let Place,RP;try{({Place,SearchNearbyRankPreference:RP}=await google.maps.importLibrary('places'))}catch(e){toast('Places knižnica sa nenačítala');return}
  const found={};let done=0,lastErr=null,ok=0;
@@ -4385,9 +4385,9 @@ async function osmCurvy(){const d=day(),R=gcfg().osmR;toast('🏍️ Hľadám k�
 
 const sugBy=id=>(day().sug||[]).find(x=>x.id===id);
 function sugDel(id){const d=day();d.sug=d.sug.filter(x=>x.id!==id);d.hidden=d.hidden||[];if(!d.hidden.includes(id))d.hidden.push(id);map.closePopup();save();renderAll()}
-function sugDelCat(cat){const d=day();const n=d.sug.filter(x=>x.cat===cat).length;if(!confirm(`Odstrániť všetkých ${n} návrhov v kategórii „${SUG_CATS[cat].l}“? (pri ďalšom hľadaní sa už neukážu)`))return;d.sug.filter(x=>x.cat===cat).forEach(x=>{if(!d.hidden.includes(x.id))d.hidden.push(x.id)});d.sug=d.sug.filter(x=>x.cat!==cat);save();renderAll()}
+async function sugDelCat(cat){const d=day();const n=d.sug.filter(x=>x.cat===cat).length;if(!await uiConfirm(`Odstrániť všetkých ${n} návrhov v kategórii „${SUG_CATS[cat].l}“? (pri ďalšom hľadaní sa už neukážu)`))return;d.sug.filter(x=>x.cat===cat).forEach(x=>{if(!d.hidden.includes(x.id))d.hidden.push(x.id)});d.sug=d.sug.filter(x=>x.cat!==cat);save();renderAll()}
 function sugClearCat(cat){const d=day();d.sug=d.sug.filter(x=>x.cat!==cat);save();renderAll()}
-function unhideAll(){const d=day();if(!confirm(`Znova povoliť ${d.hidden.length} skrytých návrhov pri ďalšom hľadaní?`))return;d.hidden=[];save();renderMain()}
+async function unhideAll(){const d=day();if(!await uiConfirm(`Znova povoliť ${d.hidden.length} skrytých návrhov pri ďalšom hľadaní?`))return;d.hidden=[];save();renderMain()}
 function sugPoi(id){const d=day(),x=sugBy(id);if(!x)return;d.pois.push({id:uid(),type:SUG_CATS[x.cat].poi||'other',name:x.name,note:x.rating?`★ ${x.rating} (${x.count} hodnotení)${x.addr?' · '+x.addr:''}`:(x.addr||''),link:x.url||'',lat:x.lat,lng:x.lng,done:false});d.sug=d.sug.filter(s=>s.id!==id);map.closePopup();save();renderAll();toast('Pridané do zaujímavostí: '+x.name)}
 async function sugWp(id){const d=day(),x=sugBy(id);if(!x)return;if(!await confirmOverwriteGPX(d))return;map.closePopup();
  if(x.cat==='curvy'){let pts=x.coords.slice();if(d.waypoints.length){const s0=[d.waypoints[0].lat,d.waypoints[0].lng];if(hav(s0,pts[pts.length-1])<hav(s0,pts[0]))pts.reverse()}
@@ -4463,7 +4463,7 @@ async function shareTrip(){const t=trip();const base=location.href.split('#')[0]
  <div class="small muted">Dĺžka odkazu: ${full.length.toLocaleString('sk-SK')} znakov</div>
  ${qrHtml?`<div style="text-align:center;margin-top:12px">${qrHtml}<div class="small muted" style="margin-top:6px">QR kód – načítaj mobilom (trasy sa po otvorení prepočítajú)</div></div>`:'<div class="small muted" style="margin-top:8px">Výlet je na QR kód príliš veľký – pošli odkaz.</div>'}</div>`}
 async function importFromHash(){const h=location.hash;if(!h.startsWith('#t='))return false;let o;try{o=JSON.parse(await unzip(h.slice(3)))}catch(e){toast('Odkaz na výlet je poškodený');history.replaceState(null,'',location.pathname);return false}
- history.replaceState(null,'',location.pathname+location.search);if(!confirm(`Importovať zdieľaný výlet „${o.name}“ (${o.days.length} dní)?`))return false;
+ history.replaceState(null,'',location.pathname+location.search);if(!await uiConfirm(`Importovať zdieľaný výlet „${o.name}“ (${o.days.length} dní)?`))return false;
  o.id=uid();o.expenses=[];o.people=[];o.notes='';o.checklist=(o.checklist||[]).map(c=>({id:uid(),cat:c.cat,text:c.text,done:false}));const recompute=[];
  o.days.forEach(d=>{d.id=uid();d.sug=[];d.hidden=[];d.notes='';d.pois=(d.pois||[]).map(p=>({...p,id:uid(),done:false}));d.acc=d.acc||{name:'',address:'',price:'',phone:'',link:'',lat:null,lng:null};
   if(d.route&&d.route.p){d.route.coords=decPoly(d.route.p);delete d.route.p}else if(d.waypoints&&d.waypoints.length>1){d.route=null;recompute.push(d)}});
@@ -4476,11 +4476,11 @@ let installEvt=null;window.addEventListener('beforeinstallprompt',e=>{e.preventD
 async function installApp(){if(!installEvt){toast('V prehliadači zvoľ „Pridať na plochu“');return}installEvt.prompt();await installEvt.userChoice;installEvt=null;$('#installBtn').style.display='none'}
 function tileXY(lat,lng,z){const n=2**z,x=Math.floor((lng+180)/360*n),r=lat*Math.PI/180,y=Math.floor((1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*n);return [x,y]}
 async function offlineMaps(days){if(!('caches' in window)||!location.protocol.startsWith('http')){toast('Offline mapy fungujú vo webovej verzii aplikácie (pozri README).',5000);return}
- const set=new Set();const zmax=+(prompt('Do akého priblíženia stiahnuť? 12 = cesty a obce (odporúčané), 13 = podrobnejšie, 14 = ulice (veľa dát)','13')||0);if(!zmax)return;
+ const set=new Set();const zmax=+(await uiPrompt('Do akého priblíženia stiahnuť? 12 = cesty a obce (odporúčané), 13 = podrobnejšie, 14 = ulice (veľa dát)','13')||0);if(!zmax)return;
  days.forEach(d=>{const c=routeCoords(d);const pts=c.length>1?resample(c,0.5):c.slice();d.waypoints.forEach(w=>pts.push([w.lat,w.lng]));if(d.acc.lat!=null)pts.push([d.acc.lat,d.acc.lng]);
   for(let z=6;z<=Math.min(15,zmax);z++){const rr=z>=12?1:0;pts.forEach(p=>{const [x,y]=tileXY(p[0],p[1],z);for(let dx=-rr;dx<=rr;dx++)for(let dy=-rr;dy<=rr;dy++)set.add(z+'/'+(x+dx)+'/'+(y+dy))})}});
  const list=[...set];if(!list.length){toast('Najprv vytvor trasu');return}
- if(!confirm(`Stiahne sa ${list.length.toLocaleString('sk-SK')} dlaždíc mapy (cca ${Math.round(list.length*0.018)} MB) pre trasy a okolie. Pokračovať?`))return;
+ if(!await uiConfirm(`Stiahne sa ${list.length.toLocaleString('sk-SK')} dlaždíc mapy (cca ${Math.round(list.length*0.018)} MB) pre trasy a okolie. Pokračovať?`))return;
  const cache=await caches.open('tiles-v1');let done=0,fail=0,i=0;const worker=async()=>{while(i<list.length){const k=list[i++];const [z,x,y]=k.split('/');const url=`https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/${z}/${y}/${x}`;
   try{if(!(await cache.match(url))){const r=await fetch(url,{mode:'cors'});if(r.ok)await cache.put(url,r);else fail++}}catch(e){fail++}done++;if(done%50===0)toast(`📥 Sťahujem mapu ${done}/${list.length}…`,3000)}};
  await Promise.all([1,2,3,4,5,6].map(worker));toast(fail?`📥 Hotovo, ${fail} dlaždíc zlyhalo – skús znova`:`✅ Mapa je offline (${list.length} dlaždíc) – funguje aj bez signálu`,5000)}
@@ -4517,7 +4517,7 @@ function trackCard0(d){const ts=trackStats(d.track),s=stats(d);if(!ts)return '';
  <div class="stat"><div class="v">${Math.round(ts.avg)} km/h</div><div class="l">Priemer</div></div>
  <div class="stat"><div class="v">${Math.round(ts.max)} km/h</div><div class="l">Max</div></div></div>
  <div class="small muted">${new Date(ts.start*1000).toLocaleTimeString('sk-SK',{hour:'2-digit',minute:'2-digit'})} – ${new Date(ts.end*1000).toLocaleTimeString('sk-SK',{hour:'2-digit',minute:'2-digit'})} · zelená čiara na mape</div>
- <div class="btnrow"><button class="sm" onclick="exportTrack()">📤 GPX jazdy</button><button class="sm danger" onclick="if(confirm('Zmazať záznam jazdy?')){day().track=[];save();renderAll()}">🗑 Zmazať záznam</button></div></div>`}
+ <div class="btnrow"><button class="sm" onclick="exportTrack()">📤 GPX jazdy</button><button class="sm danger" onclick="uiConfirm('Zmazať záznam jazdy?').then(ok=>{if(ok){day().track=[];save();renderAll()}})">🗑 Zmazať záznam</button></div></div>`}
 function startRide(){const d=day();if(!d)return;VOICE.said=new Set();VOICE.off=false;if(VOICE.on)say('Jazda spustená. '+(d.waypoints.length>1?'Cieľ '+d.waypoints[d.waypoints.length-1].name:''));S.view='ride';S.mode=null;RIDE.follow=true;renderAll(true);startGPS();extRideStart(d)}
 function leaveRide(){extRideEnd();if(RIDE.watch!=null)stopGPS();if(RIDE.me){RIDE.me.remove();RIDE.me=null}}
 function startGPS(){if(!navigator.geolocation){toast('Tento prehliadač nemá prístup ku GPS');return}if(RIDE.watch!=null)return;
@@ -4733,9 +4733,9 @@ function renderRouteDetail(){ const x=C.sel; if(!x) return ''; const r=avgR(x.ra
    ${C.user?`<div style="display:flex;gap:6px;margin-top:8px"><textarea id="cmTa" style="min-height:60px" maxlength="1500" placeholder="Napíš komentár…"></textarea><button class="primary" onclick="addComment()">Odoslať</button></div>`:''}</div>`; }
 async function rateRoute(i){ if(needLogin()) return; const x=C.sel; try{ await CDB().update('routes',x.id,{['ratings.'+C.user.uid]:i}); x.ratings=Object.assign({},x.ratings,{[C.user.uid]:i}); renderCommunity(); toast('Ďakujeme za hodnotenie ⭐'); }catch(e){ toast('⚠️ '+e.message); } }
 async function addComment(){ if(needLogin()) return; const t=($('#cmTa').value||'').trim().slice(0,1500); if(!t) return; try{ const id=await CDB().add('comments',{routeId:C.sel.id,uid:C.user.uid,name:myName(),text:t}); C.comments.push({id,routeId:C.sel.id,uid:C.user.uid,name:myName(),text:t,created:Date.now()}); renderCommunity(); }catch(e){ toast('⚠️ '+e.message); } }
-async function delComment(id){ if(!confirm('Zmazať komentár?')) return; try{ await CDB().del('comments',id); C.comments=C.comments.filter(c=>c.id!==id); renderCommunity(); }catch(e){ toast('⚠️ '+e.message); } }
-async function deleteCommunityRoute(id){ if(!confirm('Natrvalo zmazať túto trasu z komunity?')) return; try{ await CDB().del('routes',id); try{ await CDB().del('routeGeo',id); }catch(e){} C.routes=(C.routes||[]).filter(x=>x.id!==id); C.mine=null; closeRoute(); toast('Trasa zmazaná'); }catch(e){ toast('⚠️ '+e.message); } }
-async function reportItem(coll,id){ if(needLogin()) return; const why=prompt('Prečo to nahlasuješ? (spam, urážlivé, nebezpečné…)'); if(!why) return; try{ await CDB().add('reports',{coll,itemId:id,reason:why.slice(0,500),uid:C.user.uid}); toast('Nahlásené moderátorovi, ďakujeme.'); }catch(e){ toast('⚠️ '+e.message); } }
+async function delComment(id){ if(!await uiConfirm('Zmazať komentár?')) return; try{ await CDB().del('comments',id); C.comments=C.comments.filter(c=>c.id!==id); renderCommunity(); }catch(e){ toast('⚠️ '+e.message); } }
+async function deleteCommunityRoute(id){ if(!await uiConfirm('Natrvalo zmazať túto trasu z komunity?')) return; try{ await CDB().del('routes',id); try{ await CDB().del('routeGeo',id); }catch(e){} C.routes=(C.routes||[]).filter(x=>x.id!==id); C.mine=null; closeRoute(); toast('Trasa zmazaná'); }catch(e){ toast('⚠️ '+e.message); } }
+async function reportItem(coll,id){ if(needLogin()) return; const why=await uiPrompt('Prečo to nahlasuješ? (spam, urážlivé, nebezpečné…)'); if(!why) return; try{ await CDB().add('reports',{coll,itemId:id,reason:why.slice(0,500),uid:C.user.uid}); toast('Nahlásené moderátorovi, ďakujeme.'); }catch(e){ toast('⚠️ '+e.message); } }
 function importCommunityRoute(){ const x=C.sel; if(!x||!C.selGeo) return; const t=trip(); const last=t.days[t.days.length-1]; const d=newDay(last&&last.date?addDays(last.date,1):'');
   d.title=String(x.title||'').slice(0,80); d.waypoints=(x.wps||[]).filter(w=>isFinite(w.lat)&&isFinite(w.lng)).map(w=>({lat:+w.lat,lng:+w.lng,name:String(w.name||'Bod').slice(0,80),stop:!!w.stop}));
   d.route={coords:C.selGeo,distance:(x.km||lineKm(C.selGeo))*1000,duration:(x.hours||0)*3600||lineKm(C.selGeo)/55*3600,source:'gpx',style:'community'};
@@ -4793,7 +4793,7 @@ function forumMsgsHtml(){ if(!C.posts) return '<div class="muted small">Načíta
   return C.posts.map(p=>{ const me=C.user&&p.uid===C.user.uid; return `<div style="margin:6px 0;display:flex;gap:6px;align-items:flex-end;${me?'flex-direction:row-reverse':''}">${avatar(p.uid,p.name,30)}<div style="max-width:78%;background:${me?'#3a2615':'var(--panel2)'};border:1px solid var(--line);border-radius:10px;padding:6px 10px"><div class="small"><b>${esc(p.name)}</b> <span class="muted">${ago(tsMs(p.created))}</span>${C.user&&(me||C.admin)?` <span style="cursor:pointer;color:var(--bad)" onclick="delPost('${esc(p.id)}')">✕</span>`:''}${C.user&&!me?` <span style="cursor:pointer" class="muted" onclick="reportItem('posts','${esc(p.id)}')">🚩</span>`:''}</div><div style="white-space:pre-wrap;word-break:break-word">${esc(p.text)}</div></div></div>`; }).join(''); }
 function renderForumMsgs(){ const b=$('#chatBox'); if(!b) return; const atBottom=b.scrollHeight-b.scrollTop-b.clientHeight<80; b.innerHTML=forumMsgsHtml(); if(atBottom) b.scrollTop=b.scrollHeight; }
 async function sendPost(){ if(needLogin()) return; const ta=$('#msgTa'); const t=(ta.value||'').trim().slice(0,1500); if(!t) return; ta.value=''; try{ await CDB().add('posts',{channel:C.ch,uid:C.user.uid,name:myName(),text:t}); }catch(e){ ta.value=t; toast('⚠️ '+e.message); } }
-async function delPost(id){ if(!confirm('Zmazať správu?')) return; try{ await CDB().del('posts',id); }catch(e){ toast('⚠️ '+e.message); } }
+async function delPost(id){ if(!await uiConfirm('Zmazať správu?')) return; try{ await CDB().del('posts',id); }catch(e){ toast('⚠️ '+e.message); } }
 
 /* ---------- Spoločné jazdy ---------- */
 function renderEvents(){ if(!C.events) return '<div class="empty">Načítavam…</div>'; const today=todayStr(); const up=C.events.filter(e=>(e.date||'')>=today); const past=C.events.filter(e=>(e.date||'')<today).slice(-10).reverse();
@@ -4819,7 +4819,7 @@ async function saveEvent(){ const f=C.evForm; if(!f.title.trim()||!f.date){ toas
     toast('📅 Spoločná jazda zverejnená'+(nu?' – odberatelia v okolí dostanú e-mail':''),4500); }catch(e){ toast('⚠️ '+e.message); } }
 async function toggleGoing(id){ if(needLogin()) return; const e=C.events.find(x=>x.id===id); const me=e.going&&e.going[C.user.uid];
   try{ await CDB().update('events',id,{['going.'+C.user.uid]:me?(window.firebase&&!window.__CDB_MOCK?firebase.firestore.FieldValue.delete():null):myName()}); e.going=Object.assign({},e.going); if(me) delete e.going[C.user.uid]; else e.going[C.user.uid]=myName(); renderCommunity(); }catch(err){ toast('⚠️ '+err.message); } }
-async function delEvent(id){ if(!confirm('Zmazať spoločnú jazdu?')) return; try{ await CDB().del('events',id); C.events=C.events.filter(x=>x.id!==id); C.mine=null; renderCommunity(); drawMap(); }catch(e){ toast('⚠️ '+e.message); } }
+async function delEvent(id){ if(!await uiConfirm('Zmazať spoločnú jazdu?')) return; try{ await CDB().del('events',id); C.events=C.events.filter(x=>x.id!==id); C.mine=null; renderCommunity(); drawMap(); }catch(e){ toast('⚠️ '+e.message); } }
 
 /* ---------- Profil ---------- */
 function renderProfile(){ if(!C.user) return `<div class="card" style="text-align:center;padding:30px"><div style="font-size:40px">🏍️</div><h3>Pridaj sa ku komunite</h3><div class="muted" style="margin-bottom:14px">Zdieľaj trasy, hodnoť, píš do fóra a organizuj spoločné jazdy.</div><button class="primary" onclick="commSignIn()">Prihlásiť sa cez Google</button><div class="small muted" style="margin-top:10px">Ostatní uvidia len tvoje zvolené meno – nie e-mail.</div></div>`;
@@ -4850,8 +4850,8 @@ async function subscribeNotify(){ const url=notifyUrl(); if(!url){ toast('Upozor
   if(radius&&place){ try{ const r=await geoSearch(place); if(r.length){ lat=+r[0].lat; lng=+r[0].lon; } else { toast('Miesto sa nenašlo – skús napr. „Trenčín“'); return; } }catch(e){ toast('Miesto sa nepodarilo nájsť'); return; } }
   try{ await fetch(url,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'subscribe',email,radius,lat,lng,place})}); lsSet('ntEmail',email); toast('📧 Poslali sme ti potvrdzovací e-mail – klikni v ňom na „Potvrdiť odber“.',6000); }catch(e){ toast('⚠️ Nepodarilo sa odoslať: '+e.message); } }
 async function loadReports(){ try{ const r=await CDB().list('reports',{limit:100}); $('#repBox').innerHTML=r.length?r.map(x=>`<div class="small" style="padding:4px 0;border-bottom:1px solid var(--line)">${esc(x.coll)} / ${esc(x.itemId)} – ${esc(x.reason)} <button class="sm danger" onclick="modDelete('${esc(x.coll)}','${esc(x.itemId)}','${esc(x.id)}')">Zmazať obsah</button> <button class="sm" onclick="CDB().del('reports','${esc(x.id)}').then(loadReports)">Ignorovať</button></div>`).join(''):'<div class="small muted">Nič nenahlásené 👍</div>'; }catch(e){ toast('⚠️ '+e.message); } }
-async function modDelete(coll,id,rid){ if(!['routes','posts','comments','events'].includes(coll)) return; if(!confirm('Zmazať nahlásený obsah?')) return; try{ await CDB().del(coll,id); if(coll==='routes') try{ await CDB().del('routeGeo',id); }catch(e){} await CDB().del('reports',rid); C.routes=null; C.events=null; loadReports(); }catch(e){ toast('⚠️ '+e.message); } }
-async function deleteMyData(){ if(!confirm('Naozaj natrvalo zmazať všetky tvoje trasy, správy, komentáre, spoločné jazdy a profil v komunite?')) return; const u=C.user.uid; let n=0;
+async function modDelete(coll,id,rid){ if(!['routes','posts','comments','events'].includes(coll)) return; if(!await uiConfirm('Zmazať nahlásený obsah?')) return; try{ await CDB().del(coll,id); if(coll==='routes') try{ await CDB().del('routeGeo',id); }catch(e){} await CDB().del('reports',rid); C.routes=null; C.events=null; loadReports(); }catch(e){ toast('⚠️ '+e.message); } }
+async function deleteMyData(){ if(!await uiConfirm('Naozaj natrvalo zmazať všetky tvoje trasy, správy, komentáre, spoločné jazdy a profil v komunite?')) return; const u=C.user.uid; let n=0;
   try{ for(const coll of ['routes','posts','comments','events']){ const l=await CDB().list(coll,{where:['uid',u]}); for(const x of l){ await CDB().del(coll,x.id); if(coll==='routes') try{ await CDB().del('routeGeo',x.id); }catch(e){} n++; } }
     try{ await CDB().del('users',u); }catch(e){} C.routes=null; C.events=null; C.mine=null; C.profile=null; renderCommunity(); toast(`Zmazaných ${n} príspevkov a profil.`,4000); }catch(e){ toast('⚠️ '+e.message); } }
 
@@ -4989,7 +4989,7 @@ function i0(d,t){return `<div class="btnrow" style="align-items:center">
  <details style="margin-top:10px"><summary style="cursor:pointer;color:var(--acc2)">🏍️ Tipy na kľukaté sedlá a cesty – pridať do trasy</summary><div class="btnrow" style="margin-top:8px">${PASSES.map((p,i)=>`<button class="sm" title="${p[2]}" onclick="addPass(${i})">${p[0]} <span class="muted">· ${p[2]}</span></button>`).join('')}</div><div class="small muted">Bod sa vloží do trasy na najvhodnejšie miesto a trasa sa prepočíta.</div></details>`}
 function dayName(d,i){if(i==null)i=dayIndex(d);return d.noNum&&d.title?d.title:'Deň '+(i+1)+(d.title?' – '+d.title:'')}
 function setDayName(v){const d=day();v=String(v||'').trim().slice(0,90);const m=v.match(/^De[ňn]\s*\d+\s*(?:[–\-:.]\s*)?(.*)$/i);if(m){d.noNum=false;d.title=m[1].trim()}else{d.noNum=!!v;d.title=v}save();renderSide();renderDayHeadOnly()}
-function renameDay(){const d=day();if(!d)return;if(S.dayTab==='route'){const e=$('#dayTitleIn');if(e){e.focus();e.select();e.scrollIntoView({block:'center'});return}}const v=prompt('Názov dňa (môžeš prepísať aj „Deň 2“):',dayName(d));if(v==null)return;setDayName(v)}
+async function renameDay(){const d=day();if(!d)return;if(S.dayTab==='route'){const e=$('#dayTitleIn');if(e){e.focus();e.select();e.scrollIntoView({block:'center'});return}}const v=await uiPrompt('Názov dňa (môžeš prepísať aj „Deň 2“):',dayName(d));if(v==null)return;setDayName(v)}
 function setDay(k,v){day()[k]=v;save();renderSide();if(k==='title'||k==='date'){const h=$('#viewHead h2');if(h)renderDayHeadOnly()}}
 function renderDayHeadOnly(){const t=trip(),d=day(),i=dayIndex(d);const h=$('#viewHead h2');if(h)h.innerHTML=`<span class="dot" style="background:${DAY_COLORS[i%DAY_COLORS.length]}"></span>${esc(dayName(d,i))} <span onclick="renameDay()" title="Premenovať deň" style="cursor:pointer;font-size:.8em;opacity:.8">✏️</span><small>${d.date?fmtDate(d.date):''}</small>`}
 async function moveWp(i,dir){const d=day();if(!await confirmOverwriteGPX(d))return;const w=d.waypoints;[w[i],w[i+dir]]=[w[i+dir],w[i]];await routeDay(d)}
@@ -5000,7 +5000,7 @@ async function startFromPrev(){const t=trip(),d=day(),p=t.days[dayIndex(d)-1];if
  if(!await confirmOverwriteGPX(d))return;const w={...src};if(d.waypoints.length&&hav([d.waypoints[0].lat,d.waypoints[0].lng],[w.lat,w.lng])<0.05)d.waypoints[0]=w;else d.waypoints.unshift(w);await routeDay(d);drawMap(true)}
 async function toggleStop(i){const d=day();d.waypoints[i].stop=!d.waypoints[i].stop;save();renderMain()}
 async function setProf(i,v){const d=day();if(!await confirmOverwriteGPX(d)){renderMain();return}d.waypoints[i].prof=v;save();await routeDay(d)}
-function clearRoute(){if(!confirm('Vymazať všetky body a trasu tohto dňa?'))return;const d=day();d.waypoints=[];d.route=null;d.elev=null;d.weather=null;save();renderAll()}
+async function clearRoute(){if(!await uiConfirm('Vymazať všetky body a trasu tohto dňa?'))return;const d=day();d.waypoints=[];d.route=null;d.elev=null;d.weather=null;save();renderAll()}
 
 
 /* ---------- Výškový profil ---------- */
@@ -5112,7 +5112,7 @@ function tabAcc(d){const a=d.acc;
  <button class="sm danger" onclick="clearAcc()">🗑 Vymazať</button></div>
  <div class="small muted">Tip: na mapu ubytovania použi „🏨 Ubytovanie“ nad mapou alebo vyhľadaj miesto a klikni 🏨. Parkovanie motorky si poznač do poznámok.</div></div>`}
 function setAcc(k,v){day().acc[k]=v;save();renderSide()}
-function clearAcc(){if(!confirm('Vymazať ubytovanie?'))return;day().acc={name:'',address:'',price:'',phone:'',link:'',lat:null,lng:null};save();renderAll()}
+async function clearAcc(){if(!await uiConfirm('Vymazať ubytovanie?'))return;day().acc={name:'',address:'',price:'',phone:'',link:'',lat:null,lng:null};save();renderAll()}
 async function accToEnd(){const d=day(),a=d.acc;if(!await confirmOverwriteGPX(d))return;const w={lat:a.lat,lng:a.lng,name:a.name||'Ubytovanie'};const l=d.waypoints[d.waypoints.length-1];if(l&&hav([l.lat,l.lng],[w.lat,w.lng])<0.05)d.waypoints[d.waypoints.length-1]=w;else d.waypoints.push(w);await routeDay(d)}
 function addAccExpense(){const d=day(),m=String(d.acc.price).replace(',','.').match(/\d+(\.\d+)?/);trip().expenses.push({id:uid(),desc:d.acc.name||'Ubytovanie',cat:'Ubytovanie',amount:m?+m[0]:0,dayId:d.id});save();toast('Pridané do výdavkov')}
 
@@ -5145,7 +5145,7 @@ function tiff(v,t){const le=v.getUint16(t)===0x4949,u16=a=>v.getUint16(a,le),u32
   if(g[1]&&String.fromCharCode(v.getUint8(g[1].vo))==='S')la=-la;if(g[3]&&String.fromCharCode(v.getUint8(g[3].vo))==='W')ln=-ln;if(la||ln){out.lat=+la.toFixed(6);out.lng=+ln.toFixed(6)}}}
  return out}
 async function capPhoto(id,v){const p=S.photos.find(x=>x.id===id);if(!p)return;p.caption=v;await photoPut(p)}
-async function delPhoto(id){if(!confirm('Zmazať fotku?'))return;await photoDel(id);S.photos=S.photos.filter(p=>p.id!==id);renderMain()}
+async function delPhoto(id){if(!await uiConfirm('Zmazať fotku?'))return;await photoDel(id);S.photos=S.photos.filter(p=>p.id!==id);renderMain()}
 let lbList=[],lbI=0;
 function openLB(id){const cur=S.photos.find(p=>p.id===id);lbList=S.view==='gallery'?galleryOrder():S.photos.filter(p=>p.dayId===cur.dayId).sort((a,b)=>a.created-b.created);lbI=lbList.findIndex(p=>p.id===id);showLB();$('#lightbox').style.display='flex'}
 function showLB(){const p=lbList[lbI];if(!p)return;$('#lbImg').src=p.data;const t=trip();const di=t.days.findIndex(d=>d.id===p.dayId);$('#lbCap').textContent=(di>=0?'Deň '+(di+1)+' · ':'')+(p.caption||'')+`  (${lbI+1}/${lbList.length})`}
@@ -5198,12 +5198,12 @@ function renderChecklist(){const t=trip();const done=t.checklist.filter(c=>c.don
 function addCk(){const tx=$('#ckText').value.trim();if(!tx)return;trip().checklist.push({id:uid(),cat:$('#ckCat').value.trim()||'Ostatné',text:tx,done:false});save();renderChecklist();$('#ckText').focus()}
 function toggleCk(id){const c=trip().checklist.find(x=>x.id===id);c.done=!c.done;save();renderChecklist()}
 function delCk(id){const t=trip();t.checklist=t.checklist.filter(x=>x.id!==id);save();renderChecklist()}
-function resetChecklist(full){const t=trip();if(full){if(!confirm('Nahradiť zoznam predvoleným?'))return;t.checklist=defaultChecklist()}else t.checklist.forEach(c=>c.done=false);save();renderChecklist()}
+async function resetChecklist(full){const t=trip();if(full){if(!await uiConfirm('Nahradiť zoznam predvoleným?'))return;t.checklist=defaultChecklist()}else t.checklist.forEach(c=>c.done=false);save();renderChecklist()}
 
 /* ---------- Výdavky ---------- */
 function people(){const t=trip();if(!t.people)t.people=[];return t.people}
 function addPerson(){const el=$('#psName');const n=(el.value||'').trim();if(!n)return;if(!people().includes(n))people().push(n);save();renderExpenses();setTimeout(()=>$('#psName')&&$('#psName').focus(),0)}
-function delPerson(n){const t=trip();if(t.expenses.some(e=>e.paidBy===n)&&!confirm(`${n} má zapísané platby. Odstrániť aj tak?`))return;t.people=people().filter(x=>x!==n);t.expenses.forEach(e=>{if(e.forWho)e.forWho=e.forWho.filter(x=>x!==n)});save();renderExpenses()}
+async function delPerson(n){const t=trip();if(t.expenses.some(e=>e.paidBy===n)&&!await uiConfirm(`${n} má zapísané platby. Odstrániť aj tak?`))return;t.people=people().filter(x=>x!==n);t.expenses.forEach(e=>{if(e.forWho)e.forWho=e.forWho.filter(x=>x!==n)});save();renderExpenses()}
 function peopleFromRiders(){const t=trip();(t.riders||'').split(/[,;\n]| a /).map(x=>x.trim()).filter(x=>x&&!/^\d+$/.test(x)).forEach(n=>{if(!people().includes(n))people().push(n)});save();renderExpenses()}
 function settle(){const t=trip(),P=people();const bal={},paid={},share={};P.forEach(p=>{bal[p]=0;paid[p]=0;share[p]=0});
  t.expenses.forEach(e=>{const a=+e.amount||0;const fw=(e.forWho&&e.forWho.length?e.forWho:P).filter(p=>P.includes(p));if(!e.paidBy||!P.includes(e.paidBy)||!fw.length)return;paid[e.paidBy]+=a;bal[e.paidBy]+=a;fw.forEach(p=>{share[p]+=a/fw.length;bal[p]-=a/fw.length})});
@@ -5240,12 +5240,12 @@ function renderGallery(){const t=trip();
 function addDay(){const t=trip();const last=t.days[t.days.length-1];const d=newDay(last&&last.date?addDays(last.date,1):'');
  if(last){const src=last.acc.lat!=null?{lat:last.acc.lat,lng:last.acc.lng,name:last.acc.name||'Ubytovanie'}:last.waypoints[last.waypoints.length-1];if(src)d.waypoints.push({lat:src.lat,lng:src.lng,name:src.name})}
  t.days.push(d);S.dayId=d.id;S.view='day';S.dayTab='route';save();renderAll(true);toast((d.waypoints.length?'Nový deň začína tam, kde skončil predchádzajúci. ':'Pridaný nový deň. ')+'Hore mu môžeš rovno napísať názov.',4500);setTimeout(()=>{const e=$('#dayTitleIn');if(e){e.focus();e.select();e.scrollIntoView({block:'center'})}},250)}
-function deleteDay(){const t=trip();if(t.days.length===1){toast('Výlet musí mať aspoň jeden deň.');return}const d=day();if(!confirm(`Zmazať Deň ${dayIndex(d)+1} aj s jeho fotkami?`))return;
+async function deleteDay(){const t=trip();if(t.days.length===1){toast('Výlet musí mať aspoň jeden deň.');return}const d=day();if(!await uiConfirm(`Zmazať Deň ${dayIndex(d)+1} aj s jeho fotkami?`))return;
  const i=dayIndex(d);t.days.splice(i,1);S.photos.filter(p=>p.dayId===d.id).forEach(p=>photoDel(p.id));S.photos=S.photos.filter(p=>p.dayId!==d.id);t.expenses.forEach(e=>{if(e.dayId===d.id)e.dayId=null});S.dayId=t.days[Math.max(0,i-1)].id;save();renderAll(true)}
 function moveDay(dir){const t=trip(),d=day(),i=dayIndex(d),j=i+dir;if(j<0||j>=t.days.length)return;const di=t.days[i].date,dj=t.days[j].date;[t.days[i],t.days[j]]=[t.days[j],t.days[i]];t.days[i].date=di;t.days[j].date=dj;t.days.forEach(x=>x.weather=null);save();renderAll()}
-async function createTrip(){const n=prompt('Názov výletu:','Moto výlet '+new Date().getFullYear());if(n===null)return;const t=newTrip(n.trim()||'Nový výlet');S.trips.push(t);await selectTrip(t.id);S.view='day';S.dayTab='route';renderAll(true)}
+async function createTrip(){const n=await uiPrompt('Názov výletu:','Moto výlet '+new Date().getFullYear());if(n===null)return;const t=newTrip(n.trim()||'Nový výlet');S.trips.push(t);await selectTrip(t.id);S.view='day';S.dayTab='route';renderAll(true)}
 async function selectTrip(id){S.tripId=id;const t=trip();S.dayId=t.days[0]&&t.days[0].id;S.view=S.view==='day'||S.view==='overview'?S.view:'overview';S.photos=await photosFor(id)||[];save();renderAll(true)}
-async function deleteTrip(){const t=trip();if(!confirm(`Naozaj zmazať výlet „${t.name}“ aj so všetkými fotkami?`))return;for(const p of S.photos)await photoDel(p.id);S.trips=S.trips.filter(x=>x.id!==t.id);if(!S.trips.length)S.trips.push(newTrip('Môj moto výlet'));await selectTrip(S.trips[0].id)}
+async function deleteTrip(){const t=trip();if(!await uiConfirm(`Naozaj zmazať výlet „${t.name}“ aj so všetkými fotkami?`))return;for(const p of S.photos)await photoDel(p.id);S.trips=S.trips.filter(x=>x.id!==t.id);if(!S.trips.length)S.trips.push(newTrip('Môj moto výlet'));await selectTrip(S.trips[0].id)}
 async function dupTrip(){const t=JSON.parse(JSON.stringify(trip()));t.id=uid();t.name+=' (kópia)';t.days.forEach(d=>{d.id=uid();d.weather=null});t.expenses=[];t.checklist.forEach(c=>{c.id=uid();c.done=false});S.trips.push(t);await selectTrip(t.id);toast('Výlet duplikovaný (bez fotiek a výdavkov)')}
 
 /* ================= GPX ================= */
@@ -5272,7 +5272,7 @@ async function importGPX(file){if(!file)return;const d=day();const txt=await fil
  const coords=pts.map(p=>[+(+p.getAttribute('lat')).toFixed(5),+(+p.getAttribute('lon')).toFixed(5)]).filter(c=>!isNaN(c[0]));
  const wpts=[...x.getElementsByTagName('wpt')];
  if(!coords.length&&!wpts.length){toast('V súbore nie je žiadna trasa.');return}
- if(coords.length>1){if(d.route&&!confirm('Nahradiť existujúcu trasu dňa trasou z GPX?'))return;const km=lineKm(coords);d.route={coords,distance:km*1000,duration:km/65*3600,source:'gpx'};
+ if(coords.length>1){if(d.route&&!await uiConfirm('Nahradiť existujúcu trasu dňa trasou z GPX?'))return;const km=lineKm(coords);d.route={coords,distance:km*1000,duration:km/65*3600,source:'gpx'};
   const nm=n=>{const e=n&&n.getElementsByTagName('name')[0];return e?e.textContent:''};
   d.waypoints=[{lat:coords[0][0],lng:coords[0][1],name:nm(pts[0])||'Štart'},{lat:coords[coords.length-1][0],lng:coords[coords.length-1][1],name:nm(pts[pts.length-1])||'Cieľ'}];
   d.elev=null;d.weather=null;const tn=x.getElementsByTagName('name')[0];if(!d.title&&tn)d.title=tn.textContent.slice(0,60);
@@ -5284,7 +5284,7 @@ async function importGPX(file){if(!file)return;const d=day();const txt=await fil
 /* ================= Záloha ================= */
 async function exportBackup(){const ph=await photosAll();const data={app:'moto-vylet-planovac',version:1,exported:new Date().toISOString(),trips:S.trips,photos:ph};download(`moto-vylety-zaloha-${todayStr()}.json`,JSON.stringify(data),'application/json');toast(`Záloha uložená (${S.trips.length} výletov, ${ph.length} fotiek)`)}
 async function importBackup(file){if(!file)return;try{const j=JSON.parse(await file.text());if(!j.trips)throw 0;
- if(!confirm(`Načítať ${j.trips.length} výletov a ${(j.photos||[]).length} fotiek? Výlety s rovnakým ID sa prepíšu, ostatné ostanú.`))return;
+ if(!await uiConfirm(`Načítať ${j.trips.length} výletov a ${(j.photos||[]).length} fotiek? Výlety s rovnakým ID sa prepíšu, ostatné ostanú.`))return;
  j.trips.forEach(t=>t.days.forEach(d=>{d.sug=d.sug||[];d.hidden=d.hidden||[]}));j.trips.forEach(t=>{const i=S.trips.findIndex(x=>x.id===t.id);i>=0?S.trips[i]=t:S.trips.push(t)});for(const p of j.photos||[])await photoPut(p);
  await selectTrip(j.trips[0].id);toast('Záloha obnovená')}catch(e){toast('Neplatný súbor zálohy')}}
 
@@ -5452,7 +5452,7 @@ function xSettings(){setTimeout(stoInfo,50);xModal(`<h4>⚙️ Upozornenia poča
  <div class="small muted" style="margin-top:8px">Radary sú z OpenStreetMap (pevné a úsekové), zapnuté vo všetkých krajinách. Mobilné radary appka nepozná.</div>
  <div class="btnrow"><button class="primary" onclick="xModalClose()">Hotovo</button></div>`)}
 async function stoInfo(){const e=$('#stoInfo');if(!e||!('caches' in window))return;let a=0,m=0;try{a=(await (await caches.open('tiles-auto')).keys()).length;m=(await (await caches.open('tiles-v1')).keys()).length}catch(x){}let u='';try{const q=await navigator.storage.estimate();u=` · appka zaberá ${Math.round(q.usage/1048576)} MB`}catch(x){}e.textContent=`stiahnuté ${m} dlaždíc, automaticky uložené ${a} (max 4000)${u}`}
-async function tilesClear(all){if(!('caches' in window))return;if(!confirm(all?'Vymazať všetky uložené mapy vrátane stiahnutých na offline jazdu?':'Vymazať automaticky uložené mapy? Stiahnuté offline mapy ostanú.'))return;await caches.delete('tiles-auto');if(all)await caches.delete('tiles-v1');toast('🧹 Vymazané');stoInfo()}
+async function tilesClear(all){if(!('caches' in window))return;if(!await uiConfirm(all?'Vymazať všetky uložené mapy vrátane stiahnutých na offline jazdu?':'Vymazať automaticky uložené mapy? Stiahnuté offline mapy ostanú.'))return;await caches.delete('tiles-auto');if(all)await caches.delete('tiles-v1');toast('🧹 Vymazané');stoInfo()}
 function xModal(html){let b=$('#xModal');if(!b){b=document.createElement('div');b.id='xModal';b.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:3600;display:flex;align-items:center;justify-content:center';b.onclick=e=>{if(e.target===b)xModalClose()};document.body.appendChild(b)}b.innerHTML=`<div class="card" style="max-width:500px;width:94%;max-height:88vh;overflow:auto">${html}</div>`}
 function xModalClose(){const b=$('#xModal');if(b)b.remove()}
 
@@ -5592,7 +5592,7 @@ const GAR_DEF=[['Olej + olejový filter',6000,12],['Mazanie reťaze',800,0],['Re
 let GAR=lsGet('garage',null)||{bikes:[],act:null};
 function garSave(){lsSet('garage',GAR)}
 function garBike(){return GAR.bikes.find(b=>b.id===GAR.act)||GAR.bikes[0]||null}
-function garAddBike(){const name=prompt('Názov motorky (napr. Yamaha MT-07):',GAR.bikes.length?'':(trip()&&trip().bike)||'');if(name==null)return;const odo=parseFloat(String(prompt('Aktuálny stav tachometra (km):','0')||'0').replace(/\s/g,'').replace(',','.'))||0;
+async function garAddBike(){const name=await uiPrompt('Názov motorky (napr. Yamaha MT-07):',GAR.bikes.length?'':(trip()&&trip().bike)||'');if(name==null)return;const odo=parseFloat(String(await uiPrompt('Aktuálny stav tachometra (km):','0')||'0').replace(/\s/g,'').replace(',','.'))||0;
  const t=todayStr();const b={id:uid(),name:name.trim().slice(0,60)||'Moja motorka',odo,note:'',items:GAR_DEF.map(([n,km,mo])=>({id:uid(),name:n,km,mo,lastKm:odo,lastDate:t})),log:[]};GAR.bikes.push(b);GAR.act=b.id;garSave();renderAll()}
 function garStat(b,it){const kmLeft=it.km?(+it.lastKm||0)+it.km-b.odo:null;let dLeft=null;if(it.mo&&it.lastDate){const d=new Date(it.lastDate+'T12:00');d.setMonth(d.getMonth()+(+it.mo));dLeft=Math.ceil((d-new Date(todayStr()+'T12:00'))/864e5)}
  let lvl=0;if((kmLeft!=null&&kmLeft<=0)||(dLeft!=null&&dLeft<=0))lvl=2;else if((kmLeft!=null&&kmLeft<=Math.max(300,it.km*0.1))||(dLeft!=null&&dLeft<=30))lvl=1;return {kmLeft,dLeft,lvl}}
@@ -5600,13 +5600,13 @@ function garLeftTxt(s){const a=[];if(s.kmLeft!=null)a.push(s.kmLeft<=0?Math.roun
 function garDueCount(){const b=garBike();if(!b)return 0;return b.items.filter(it=>garStat(b,it).lvl).length}
 function garSet(k,v){const b=garBike();if(!b)return;if(k==='odo'){const n=parseFloat(String(v).replace(/\s/g,'').replace(',','.'));if(!isFinite(n))return;b.log.push({id:uid(),date:todayStr(),km:n,text:`Korekcia tachometra ${Math.round(b.odo)} → ${Math.round(n)} km`,cost:0});b.odo=n}else b[k]=v;garSave();renderAll()}
 function garItem(id,k,v){const b=garBike(),it=b&&b.items.find(x=>x.id===id);if(!it)return;if(k==='name'||k==='lastDate')it[k]=v;else it[k]=Math.max(0,parseFloat(String(v).replace(/\s/g,'').replace(',','.'))||0);garSave();renderMain()}
-function garDone(id){const b=garBike(),it=b.items.find(x=>x.id===id);if(!it)return;const cost=parseFloat(String(prompt(`✓ ${it.name} – hotovo pri ${Math.round(b.odo)} km.\nCena (€, nepovinné):`,'')||'0').replace(',','.'))||0;
+async function garDone(id){const b=garBike(),it=b.items.find(x=>x.id===id);if(!it)return;const cost=parseFloat(String(await uiPrompt(`✓ ${it.name} – hotovo pri ${Math.round(b.odo)} km.\nCena (€, nepovinné):`,'')||'0').replace(',','.'))||0;
  it.lastKm=b.odo;it.lastDate=todayStr();b.log.push({id:uid(),date:todayStr(),km:b.odo,text:it.name,cost});garSave();renderAll();toast('✓ Zapísané do servisnej knižky')}
-function garAddItem(){const b=garBike();const n=prompt('Názov položky (napr. Ventilová vôľa):');if(!n)return;b.items.push({id:uid(),name:n.slice(0,60),km:0,mo:12,lastKm:b.odo,lastDate:todayStr()});garSave();renderMain()}
-function garDelItem(id){const b=garBike();if(!confirm('Odstrániť položku?'))return;b.items=b.items.filter(x=>x.id!==id);garSave();renderAll()}
+async function garAddItem(){const b=garBike();const n=await uiPrompt('Názov položky (napr. Ventilová vôľa):');if(!n)return;b.items.push({id:uid(),name:n.slice(0,60),km:0,mo:12,lastKm:b.odo,lastDate:todayStr()});garSave();renderMain()}
+async function garDelItem(id){const b=garBike();if(!await uiConfirm('Odstrániť položku?'))return;b.items=b.items.filter(x=>x.id!==id);garSave();renderAll()}
 function garLog(){const b=garBike();const tx=($('#gLogT').value||'').trim();if(!tx)return;const km=parseFloat(($('#gLogK').value||'').replace(',','.'));b.log.push({id:uid(),date:$('#gLogD').value||todayStr(),km:isFinite(km)?km:b.odo,text:tx.slice(0,300),cost:parseFloat(($('#gLogC').value||'0').replace(',','.'))||0});garSave();renderMain()}
-function garDelLog(id){const b=garBike();if(!confirm('Zmazať záznam?'))return;b.log=b.log.filter(x=>x.id!==id);garSave();renderMain()}
-function garDelBike(){const b=garBike();if(!b||!confirm(`Zmazať motorku „${b.name}“ aj so servisnou knižkou?`))return;GAR.bikes=GAR.bikes.filter(x=>x.id!==b.id);GAR.act=GAR.bikes[0]&&GAR.bikes[0].id;garSave();renderAll()}
+async function garDelLog(id){const b=garBike();if(!await uiConfirm('Zmazať záznam?'))return;b.log=b.log.filter(x=>x.id!==id);garSave();renderMain()}
+async function garDelBike(){const b=garBike();if(!b||!await uiConfirm(`Zmazať motorku „${b.name}“ aj so servisnou knižkou?`))return;GAR.bikes=GAR.bikes.filter(x=>x.id!==b.id);GAR.act=GAR.bikes[0]&&GAR.bikes[0].id;garSave();renderAll()}
 function garExport(){const b=garBike();if(!b)return;const rows=[['Dátum','Km','Úkon','Cena €']].concat(b.log.slice().sort((a,c)=>a.date<c.date?-1:1).map(l=>[l.date,Math.round(l.km),l.text,l.cost||'']));download(slug(b.name)+'-servis.csv','﻿'+rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(';')).join('\n'),'text/csv')}
 function renderGarage(){const b=garBike();
  $('#viewHead').innerHTML=`<div class="headrow"><h2>🔧 Garáž a servis</h2><div class="grow"></div>${GAR.bikes.length>1?`<select style="width:auto" onchange="GAR.act=this.value;garSave();renderAll()">${GAR.bikes.map(x=>`<option value="${x.id}" ${b&&x.id===b.id?'selected':''}>${esc(x.name)}</option>`).join('')}</select>`:''}<button class="sm primary" onclick="garAddBike()">＋ Motorka</button></div>`;
@@ -5680,7 +5680,7 @@ async function placeSave(){const f=X.plForm;if(needLogin())return;const name=(f.
  const web=String(f.web||'').trim().slice(0,200);const p={type:f.type,name,desc:(f.desc||'').slice(0,1500),web,lat:X.pickLL[0],lng:X.pickLL[1],uid:C.user.uid,author:myName().slice(0,40),ratings:{}};
  try{const id=await CDB().add('places',p);X.places=(X.places||[]).concat([{id,...p,created:Date.now()}]);placeCancel();toast('📍 Miesto pridané – ďakujeme!')}catch(e){toast('⚠️ '+e.message,5000)}}
 async function placeRate(id,i){if(needLogin())return;const p=(X.places||[]).find(x=>x.id===id);if(!p)return;try{await CDB().update('places',id,{['ratings.'+C.user.uid]:i});p.ratings=Object.assign({},p.ratings,{[C.user.uid]:i});map.closePopup();renderCommunity();toast('Ďakujeme za hodnotenie ⭐')}catch(e){toast('⚠️ '+e.message)}}
-async function placeDel(id){if(!confirm('Zmazať miesto?'))return;try{await CDB().del('places',id);X.places=X.places.filter(x=>x.id!==id);map.closePopup();renderCommunity();drawExt()}catch(e){toast('⚠️ '+e.message)}}
+async function placeDel(id){if(!await uiConfirm('Zmazať miesto?'))return;try{await CDB().del('places',id);X.places=X.places.filter(x=>x.id!==id);map.closePopup();renderCommunity();drawExt()}catch(e){toast('⚠️ '+e.message)}}
 function placeToDay(id){const p=(X.places||[]).find(x=>x.id===id),d=day();if(!p||!d)return;const tm={servis:'service',shop:'service',stay:'hotel',food:'food',cafe:'cafe',fuel:'fuel',view:'view'};d.pois.push({id:uid(),type:tm[p.type]||'other',name:String(p.name).slice(0,80),note:String(p.desc||'').slice(0,300),link:safeUrl(p.web)||'',lat:+p.lat,lng:+p.lng,done:false});save();map.closePopup();toast(`➕ Pridané do zaujímavostí dňa ${dayIndex(d)+1}`)}
 
 /* ================= 🆘 POMOC NA CESTE ================= */
@@ -5703,8 +5703,8 @@ async function sosSave(){if(needLogin())return;const f=X.hForm;if(!String(f.phon
  const go=async ll=>{const doc={uid:C.user.uid,name:String(f.name||myName()).slice(0,40),phone:String(f.phone).slice(0,30),offers:f.offers.slice(0,10),note:String(f.note||'').slice(0,500),lat:+ll[0].toFixed(2),lng:+ll[1].toFixed(2),active:true,updated:Date.now()};
   try{await CDB().set('helpers',C.user.uid,doc);X.mine=doc;X.helpers=(X.helpers||[]).filter(h=>h.uid!==C.user.uid).concat([doc]);renderCommunity();drawExt();toast('🤝 Ďakujeme! Si v zozname pomocníkov.')}catch(e){toast('⚠️ '+e.message,5000)}};
  if(!navigator.geolocation){const c=map.getCenter();return go([c.lat,c.lng])}
- navigator.geolocation.getCurrentPosition(p=>go([p.coords.latitude,p.coords.longitude]),()=>{const c=map.getCenter();if(confirm('Polohu sa nepodarilo zistiť. Použiť stred mapy?'))go([c.lat,c.lng])},{timeout:15000})}
-async function sosRemove(){if(!confirm('Odstrániť ťa zo zoznamu pomocníkov?'))return;try{await CDB().del('helpers',C.user.uid);X.mine=null;X.hForm=null;X.helpers=(X.helpers||[]).filter(h=>h.uid!==C.user.uid);renderCommunity();drawExt()}catch(e){toast('⚠️ '+e.message)}}
+ navigator.geolocation.getCurrentPosition(p=>go([p.coords.latitude,p.coords.longitude]),()=>{const c=map.getCenter();uiConfirm('Polohu sa nepodarilo zistiť. Použiť stred mapy?').then(ok=>{if(ok)go([c.lat,c.lng])})},{timeout:15000})}
+async function sosRemove(){if(!await uiConfirm('Odstrániť ťa zo zoznamu pomocníkov?'))return;try{await CDB().del('helpers',C.user.uid);X.mine=null;X.hForm=null;X.helpers=(X.helpers||[]).filter(h=>h.uid!==C.user.uid);renderCommunity();drawExt()}catch(e){toast('⚠️ '+e.message)}}
 async function extLoadTab(){if(C.tab==='places'&&!X.places){X.places=await CDB().list('places',{limit:1500});renderCommunity();drawMap(true)}if(C.tab==='sos'&&X.helpers==null&&C.user)await sosLoad()}
 
 /* ================= 📖 CESTOPISY ================= */
@@ -5934,7 +5934,7 @@ async function crEditSave(){const e=C.edit,x=C.sel;const title=(e.title||'').tri
 function crEditRoute(){const x=C.sel;if(!x||!C.selGeo)return;importCommunityRoute();const d=day();if(d){d.commId=x.id;d.route.source='comm';save();renderAll(true);setMode('wp');
  toast('🗺️ Uprav body (➕ Bod trasy, presun, mazanie). Potom v záložke Trasa stlač „🌍 Aktualizovať v komunite“.',7000)}}
 async function crUpdateFromDay(){const d=day();if(!d||!d.commId)return;if(needLogin())return;if(!d.route||!d.route.coords||d.route.coords.length<2||d.waypoints.length<2){toast('Deň nemá trasu');return}
- if(!confirm('Prepísať trasu v komunite touto upravenou verziou? (názov, popis a hodnotenia ostanú)'))return;
+ if(!await uiConfirm('Prepísať trasu v komunite touto upravenou verziou? (názov, popis a hodnotenia ostanú)'))return;
  try{const st=stats(d),cv=curveSummary(d)||{degKm:0,share:0};const mid=d.route.coords[Math.floor(d.route.coords.length/2)];
   const patch={km:Math.round(st.km*10)/10,hours:Math.round(st.h*100)/100,degKm:cv.degKm,share:cv.share,start:{lat:d.waypoints[0].lat,lng:d.waypoints[0].lng,name:d.waypoints[0].name},mid:{lat:mid[0],lng:mid[1]},
    wps:d.waypoints.slice(0,40).map(w=>({lat:+(+w.lat).toFixed(5),lng:+(+w.lng).toFixed(5),name:String(w.name||'').slice(0,80),stop:!!w.stop})),
@@ -5955,12 +5955,12 @@ function openNav(k){const d=day(),w=d.waypoints;if(!w.length&&!(d.route&&d.route
 async function autoFillDay(){const d=day();if(!d)return;const key=gKey();const c=routeCoords(d);
  if(c.length<2&&!d.waypoints.length){toast('Najprv vytvor trasu dňa');return}
  if(!key){S.dayTab='sug';renderMain();toast('⭐ Hodnotenia (★4,5+) poskytuje len Google – v záložke Návrhy raz zadaj Google API kľúč, potom stlač ✨ Doplniť deň znova.',8000);return}
- const minR=+(prompt('Minimálne hodnotenie ★ (napr. 4.5):','4.5')||'').replace(',','.');if(!minR)return;const minN=50;
+ const minR=+(await uiPrompt('Minimálne hodnotenie ★ (napr. 4.5):','4.5')||'').replace(',','.');if(!minR)return;const minN=50;
  try{await loadGoogle(key)}catch(e){toast(e.message);return}
  let Place,RP;try{({Place,SearchNearbyRankPreference:RP}=await google.maps.importLibrary('places'))}catch(e){toast('Places knižnica sa nenačítala');return}
  const endP=d.acc.lat!=null?[d.acc.lat,d.acc.lng]:(d.waypoints.length?[d.waypoints[d.waypoints.length-1].lat,d.waypoints[d.waypoints.length-1].lng]:c[c.length-1]);
  const along=c.length>1?resample(c,Math.max(12,Math.min(30,lineKm(c)/10))).slice(0,14):[endP];
- const jobs=[];along.forEach(p=>{jobs.push(['sight',p,9000]);jobs.push(['food',p,6000])});jobs.push(['hotel',endP,12000]);jobs.push(['food',endP,5000]);
+ const jobs=[];along.forEach(p=>{jobs.push(['sight',p,9000]);jobs.push(['food',p,6000])});jobs.push(['hotel',endP,30000]);jobs.push(['hotel',endP,12000]);jobs.push(['food',endP,5000]);
  const found={};let done=0,ok=0,err=null;
  for(const [cat,p,radius] of jobs){try{const {places}=await Place.searchNearby({fields:['id','displayName','location','rating','userRatingCount','googleMapsURI','formattedAddress'],locationRestriction:{center:{lat:p[0],lng:p[1]},radius},includedTypes:SUG_CATS[cat].g,maxResultCount:20,rankPreference:RP.POPULARITY,language:'sk'});ok++;
    (places||[]).forEach(x=>{if((x.rating||0)>=minR&&(x.userRatingCount||0)>=minN&&x.location){const id='g_'+x.id;if(!found[id])found[id]={id,src:'g',cat,name:x.displayName||'?',lat:+x.location.lat().toFixed(6),lng:+x.location.lng().toFixed(6),rating:x.rating,count:x.userRatingCount,url:x.googleMapsURI||'',addr:x.formattedAddress||'',fetched:Date.now()}}})}catch(e){err=e;if(gAuthFailed)break}
@@ -5971,14 +5971,22 @@ async function autoFillDay(){const d=day();if(!d)return;const key=gKey();const c
  const pick=(cat,n,near)=>all.filter(x=>x.cat===cat&&(!near||hav(near,[x.lat,x.lng])<=near[2])).sort((a,b)=>score(b)-score(a)).filter(x=>!have.has(x.name+'|'+Math.round(x.lat*1000))).slice(0,n);
  const sights=pick('sight',8),food=[];// reštaurácie rozložené po trase
  const fl=all.filter(x=>x.cat==='food').sort((a,b)=>score(b)-score(a));for(const x of fl){if(food.length>=6)break;if(food.every(y=>hav([x.lat,x.lng],[y.lat,y.lng])>8))food.push(x)}
- const hotels=pick('hotel',3,[endP[0],endP[1],15]);
+ const hotels=pick('hotel',5,[endP[0],endP[1],30]);
  const add=(x,type)=>{d.pois.push({id:uid(),type,name:String(x.name).slice(0,80),note:`★ ${x.rating.toFixed(1)} (${x.count}) · ${x.addr||''}`.slice(0,300),link:x.url,lat:x.lat,lng:x.lng,done:false})};
  sights.forEach(x=>add(x,'castle'));food.forEach(x=>add(x,'food'));hotels.forEach(x=>add(x,'hotel'));
  let accSet=false;if(hotels[0]&&d.acc.lat==null&&!d.acc.name){const h=hotels[0];Object.assign(d.acc,{name:h.name,address:h.addr||'',lat:h.lat,lng:h.lng,link:h.url||''});accSet=true}
  save();await ensureGoogleLayer();renderAll();
  toast(`✨ Pridané: ${sights.length} zaujímavostí, ${food.length} reštaurácií, ${hotels.length} ubytovaní${accSet?' (najlepšie nastavené ako ubytovanie dňa)':''} · všetko ★ ${minR}+`,7000)}
-function fillBtn(d){if(!d.route&&d.waypoints.length<1)return '';return `<div class="card" style="border-color:#16a34a"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><div class="grow small"><b>✨ Doplniť deň</b> – zaujímavosti po trase, reštaurácie a ubytovanie pri cieli s hodnotením Google ★ 4,5 a viac. Pridajú sa do Zaujímavostí, najlepšie ubytovanie do Ubytovania (ak je prázdne).</div><button class="primary" onclick="autoFillDay()">✨ Doplniť</button></div></div>`}
+function fillBtn(d){if(!d.route&&d.waypoints.length<1)return '';return `<div class="card" style="border-color:#16a34a"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><div class="grow small"><b>✨ Doplniť deň</b> – zaujímavosti po trase, reštaurácie a ubytovanie pri cieli s hodnotením Google ★ 4,5 a viac. Pridajú sa do Zaujímavostí, ubytovanie do 30 km od cieľa (najlepšie aj do Ubytovania, ak je prázdne).</div><button class="primary" onclick="autoFillDay()">✨ Doplniť</button></div></div>`}
 
+
+/* --- vlastné dialógy (vstavaný prehliadač v appke neukazuje confirm/prompt) --- */
+function uiDialog(msg,def,isPrompt){return new Promise(res=>{const o=document.createElement('div');o.style.cssText='position:fixed;inset:0;z-index:6000;background:rgba(0,0,0,.65);display:flex;align-items:center;justify-content:center;padding:16px';
+ o.innerHTML=`<div class="card" style="max-width:440px;width:100%;margin:0"><div style="white-space:pre-wrap;font-size:16px;line-height:1.4;margin-bottom:10px">${esc(msg)}</div>${isPrompt?`<input id="uiDlgIn" style="font-size:17px" value="${esc(def==null?'':def)}">`:''}<div class="btnrow" style="justify-content:flex-end;margin-top:12px"><button id="uiNo">Zrušiť</button><button class="primary" id="uiYes">${isPrompt?'OK':'Áno'}</button></div></div>`;
+ document.body.appendChild(o);const inp=o.querySelector('#uiDlgIn');const done=v=>{o.remove();res(v)};
+ o.querySelector('#uiYes').onclick=()=>done(isPrompt?inp.value:true);o.querySelector('#uiNo').onclick=()=>done(isPrompt?null:false);
+ o.onclick=e=>{if(e.target===o)done(isPrompt?null:false)};if(inp){setTimeout(()=>{inp.focus();inp.select()},50);inp.onkeydown=e=>{if(e.key==='Enter')done(inp.value);if(e.key==='Escape')done(null)}}else setTimeout(()=>o.querySelector('#uiYes').focus(),50)})}
+const uiConfirm=m=>uiDialog(m,null,false),uiPrompt=(m,d)=>uiDialog(m,d,true);
 /* ================= Štart ================= */
 (async function init(){
  if(typeof L==='undefined'){document.body.innerHTML='<div style="padding:30px">Mapová knižnica sa nenačítala.</div>';return}
