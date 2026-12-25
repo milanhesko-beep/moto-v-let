@@ -3974,7 +3974,7 @@ body.riding #map{height:62vh}
   <button id="installBtn" style="display:none" onclick="installApp()">📲 Inštalovať</button>
   <button onclick="exportBackup()" title="Uloží všetky výlety aj fotky do jedného súboru">💾 Záloha</button>
   <button onclick="document.getElementById('importFile').click()">📂 Obnoviť zo zálohy</button>
-  <span id="appVer" style="font-size:11px;color:var(--muted);align-self:center">verzia 18</span>
+  <span id="appVer" style="font-size:11px;color:var(--muted);align-self:center">verzia 19</span>
   <input type="file" id="importFile" accept=".json,application/json" style="display:none" onchange="importBackup(this.files[0]);this.value=''">
 </header>
 
@@ -5965,7 +5965,7 @@ async function autoFillDay(){const d=day();if(!d)return;const key=gKey();const c
  for(const [cat,p,radius] of jobs){try{const {places}=await Place.searchNearby({fields:['id','displayName','location','rating','userRatingCount','googleMapsURI','formattedAddress'],locationRestriction:{center:{lat:p[0],lng:p[1]},radius},includedTypes:SUG_CATS[cat].g,maxResultCount:20,rankPreference:RP.POPULARITY,language:'sk'});ok++;
    (places||[]).forEach(x=>{if((x.rating||0)>=minR&&(x.userRatingCount||0)>=minN&&x.location){const id='g_'+x.id;if(!found[id])found[id]={id,src:'g',cat,name:x.displayName||'?',lat:+x.location.lat().toFixed(6),lng:+x.location.lng().toFixed(6),rating:x.rating,count:x.userRatingCount,url:x.googleMapsURI||'',addr:x.formattedAddress||'',fetched:Date.now()}}})}catch(e){err=e;if(gAuthFailed)break}
   done++;toast(`✨ Hľadám na Google ${done}/${jobs.length}…`,2500)}
- if(!ok){toast('⚠️ Google vrátil chybu: '+(err&&err.message||'neznáma'),7000);return}
+ if(!ok){const msg=(err&&err.message||'neznáma');if(await uiConfirm('Google odmietol vyhľadávanie:\n'+msg+'\n\nNajčastejšie treba v Google Cloud zapnúť „Places API (New)“ a povoliť ju v obmedzeniach kľúča (a mať pripojenú fakturáciu).\n\nMám zatiaľ doplniť zaujímavosti, reštaurácie a ubytovanie do 30 km z OpenStreetMap (bez hodnotení)?')){try{await osmFillDay(d,endP)}catch(e){toast('⚠️ '+e.message,6000)}}return}
  const all=Object.values(found);mergeSug(d,all);
  const score=x=>x.rating*Math.log10(10+x.count);const have=new Set(d.pois.map(p=>p.name+'|'+Math.round(p.lat*1000)));
  const pick=(cat,n,near)=>all.filter(x=>x.cat===cat&&(!near||hav(near,[x.lat,x.lng])<=near[2])).sort((a,b)=>score(b)-score(a)).filter(x=>!have.has(x.name+'|'+Math.round(x.lat*1000))).slice(0,n);
@@ -5987,6 +5987,22 @@ function uiDialog(msg,def,isPrompt){return new Promise(res=>{const o=document.cr
  o.querySelector('#uiYes').onclick=()=>done(isPrompt?inp.value:true);o.querySelector('#uiNo').onclick=()=>done(isPrompt?null:false);
  o.onclick=e=>{if(e.target===o)done(isPrompt?null:false)};if(inp){setTimeout(()=>{inp.focus();inp.select()},50);inp.onkeydown=e=>{if(e.key==='Enter')done(inp.value);if(e.key==='Escape')done(null)}}else setTimeout(()=>o.querySelector('#uiYes').focus(),50)})}
 const uiConfirm=m=>uiDialog(m,null,false),uiPrompt=(m,d)=>uiDialog(m,d,true);
+/* --- záloha bez Google: doplnenie z OpenStreetMap (bez hodnotení) --- */
+async function osmFillDay(d,endP){toast('🗺️ Google nefunguje – dopĺňam z OpenStreetMap (bez hodnotení)…',4000);
+ const E=endP[0].toFixed(4)+','+endP[1].toFixed(4);
+ const j=await overpass(`[out:json][timeout:90];(nwr[tourism~"^(attraction|museum|viewpoint)$"][name]${areaFilter(d,3000)};nwr[historic~"^(castle|monument|ruins|fort)$"][name]${areaFilter(d,3000)};)->.s;.s out center tags 300;(nwr[amenity=restaurant][name]${areaFilter(d,400)};)->.f;.f out center tags 300;(nwr[tourism~"^(hotel|guest_house|motel|chalet|hostel|apartment)$"][name](around:30000,${E});)->.h;.h out center tags 300;`,95000);
+ const el=(j.elements||[]).filter(e=>e.tags&&e.tags.name).map(e=>{const t=e.tags||{};const lat=e.lat!=null?e.lat:e.center&&e.center.lat,lng=e.lon!=null?e.lon:e.center&&e.center.lon;if(lat==null)return null;
+  const kind=t.amenity==='restaurant'?'food':/^(hotel|guest_house|motel|chalet|hostel|apartment)$/.test(t.tourism||'')?'hotel':'sight';
+  const sc=(t.wikipedia||t.wikidata?3:0)+(t.website||t['contact:website']?1:0)+(+t.stars||0)+(t.cuisine?0.5:0)+(t.opening_hours?0.5:0);
+  return {kind,name:t.name,lat:+lat.toFixed(6),lng:+lng.toFixed(6),sc,url:safeUrl(t.website||t['contact:website'])||`https://www.openstreetmap.org/${e.type}/${e.id}`,addr:[t['addr:city']||t['addr:place'],t['addr:street'],t.stars?'★'.repeat(Math.min(5,+t.stars))+' hotel':''].filter(Boolean).join(', ')}}).filter(Boolean);
+ const have=new Set(d.pois.map(p=>p.name+'|'+Math.round(p.lat*1000)));const fresh=x=>!have.has(x.name+'|'+Math.round(x.lat*1000));
+ const spaced=(arr,n,km)=>{const o=[];for(const x of arr){if(o.length>=n)break;if(o.every(y=>hav([x.lat,x.lng],[y.lat,y.lng])>km))o.push(x)}return o};
+ const sights=spaced(el.filter(x=>x.kind==='sight'&&fresh(x)).sort((a,b)=>b.sc-a.sc),8,2),food=spaced(el.filter(x=>x.kind==='food'&&fresh(x)).sort((a,b)=>b.sc-a.sc),6,8);
+ const hotels=el.filter(x=>x.kind==='hotel'&&fresh(x)).sort((a,b)=>(b.sc-a.sc)||(hav(endP,[a.lat,a.lng])-hav(endP,[b.lat,b.lng]))).slice(0,5);
+ const add=(x,type)=>d.pois.push({id:uid(),type,name:String(x.name).slice(0,80),note:(x.addr?x.addr+' · ':'')+'z OpenStreetMap (bez hodnotenia)',link:x.url,lat:x.lat,lng:x.lng,done:false});
+ sights.forEach(x=>add(x,'castle'));food.forEach(x=>add(x,'food'));hotels.forEach(x=>add(x,'hotel'));save();renderAll();
+ toast(`🗺️ Pridané z OpenStreetMap: ${sights.length} zaujímavostí, ${food.length} reštaurácií, ${hotels.length} ubytovaní do 30 km. Hodnotenia ★ budú, keď opravíš Google kľúč.`,9000)}
+
 /* ================= Štart ================= */
 (async function init(){
  if(typeof L==='undefined'){document.body.innerHTML='<div style="padding:30px">Mapová knižnica sa nenačítala.</div>';return}

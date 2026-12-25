@@ -22,7 +22,7 @@ def valhalla(route):
     c=[(a[0],a[1]+(b[1]-a[1])*i/40) for i in range(41)]+[(a[0]+(b[0]-a[0])*i/20,b[1]) for i in range(1,21)]
     man=[{"type":1,"instruction":"Choďte na východ.","street_names":["Vlárska"],"begin_shape_index":0},{"type":15,"instruction":"Odbočte doľava na Hlavná.","street_names":["Hlavná"],"begin_shape_index":40},{"type":4,"instruction":"Cieľ","begin_shape_index":60}]
     route.fulfill(status=200,content_type='application/json',body=json.dumps({"trip":{"legs":[{"shape":enc(c),"maneuvers":man}],"summary":{"length":20,"time":1500}}}))
-OVER={"elements":[{"type":"node","id":1,"lat":48.9001,"lon":18.15,"tags":{"highway":"speed_camera","maxspeed":"70"}},{"type":"way","id":5,"tags":{"highway":"primary","maxspeed":"90"},"geometry":[{"lat":48.9,"lon":17.9+i*0.02} for i in range(20)]}]}
+OVER={"elements":[{"type":"node","id":7,"lat":48.95,"lon":18.1,"tags":{"tourism":"attraction","name":"Hrad Test"}},{"type":"node","id":8,"lat":49.0,"lon":18.21,"tags":{"tourism":"hotel","name":"Hotel Test","stars":"4"}},{"type":"node","id":1,"lat":48.9001,"lon":18.15,"tags":{"highway":"speed_camera","maxspeed":"70"}},{"type":"way","id":5,"tags":{"highway":"primary","maxspeed":"90"},"geometry":[{"lat":48.9,"lon":17.9+i*0.02} for i in range(20)]}]}
 def nomi(r):
     u=r.request.url
     if '/search' in u: body=[{"lat":"49.0","lon":"18.2","name":"Trenčín","display_name":"Trenčín, Slovensko"}]
@@ -111,6 +111,9 @@ with sync_playwright() as p:
     r=pg.evaluate("[day().pois.filter(p=>p.type==='castle').length,day().pois.filter(p=>p.type==='food').length,day().pois.filter(p=>p.type==='hotel').length,day().acc.name,day().pois.every(p=>/★ 4\\.[5-9]/.test(p.note))]")
     check('vlastné dialógy namiesto confirm/prompt',pg.evaluate("typeof uiConfirm==='function'"))
     check('✨ Doplniť deň: zaujímavosti, reštaurácie, ubytovanie ★4,5+',r[0]>0 and r[1]>0 and r[2]>0 and bool(r[3]) and r[4],r)
+    pg.evaluate("window.google.maps.importLibrary=async lib=>lib==='places'?{SearchNearbyRankPreference:{POPULARITY:1},Place:{searchNearby:async()=>{throw new Error('PERMISSION_DENIED')}}}:{}")
+    pg.evaluate("day().pois=[];autoFillDay()");pg.wait_for_timeout(3000)
+    check('bez Google: záloha z OpenStreetMap',pg.evaluate("day().pois.length")>0,pg.evaluate("day().pois.length"))
     n=pg.evaluate("(()=>{let u='';window.open=x=>{u=x};openNav('m');return (u.match(/waypoints=([^&]*)/)||['',''])[1].split(';').filter(Boolean).length})()")
     check('export do Mapy.com posiela tvarové body trasy',n>=1,n)
     pg.evaluate("xSettings()");pg.wait_for_timeout(300)
